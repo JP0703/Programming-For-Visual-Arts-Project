@@ -4,11 +4,34 @@ import random
 class Spike():
     """Spawns from the sides of the arena horizontally, stays for a few seconds, and leaves. Before it comes onto screen,
     a red flashing particle appears where it spawns. More spawn at a time the higher the difficulty number."""
-    def __init__(self):
-        # Defines position, color, and speed
-        self.pos
-        self.color
-        self.speed
+    def __init__(self, pos = (0,0)):
+        self.pos = pos
+        self.x = random.choice("left", "right")
+        self.width = 400
+        self.height = 75
+        self.age = 0
+        self.end = 300
+        self.dead = False
+        self.new_surface = self.surface()
+        self.alpha = 0
+
+    def update(self, dt):
+        self.age += dt
+        if self.age > self.end:
+            self.dead = True
+        if self.age > 150:
+            self.alpha = 255
+
+    def surface(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill((0,0,255))
+        return surf
+
+    def draw(self, surface):
+        if self.dead:
+            return
+        self.new_surface.set_alpha(self.alpha)
+        surface.blit(self.new_surface, self.pos)
 
 class Fireball():
     """Spawns from anywhere and moves in a straight line. Speeds up the higher the difficulty number."""
