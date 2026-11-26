@@ -4,27 +4,40 @@ import random
 class Spike():
     """Spawns from the sides of the arena horizontally, stays for a few seconds, and leaves. Before it comes onto screen,
     a red flashing particle appears where it spawns. More spawn at a time the higher the difficulty number."""
-    def __init__(self, pos = (0,0)):
+    def __init__(self, pos = (0,0), direction = ''):
         self.pos = pos
-        self.x = random.choice("left", "right")
         self.width = 400
-        self.height = 75
+        self.height = 80
         self.age = 0
         self.end = 300
         self.dead = False
+        self.spike_hitbox = False
         self.new_surface = self.surface()
-        self.alpha = 0
+        self.alpha = 255
+        self.hitbox = []
+        self.spike = []
+        self.direction = direction
 
     def update(self, dt):
         self.age += dt
+        x, y = self.pos
         if self.age > self.end:
             self.dead = True
         if self.age > 150:
-            self.alpha = 255
+            self.spike_hitbox = True
+        self.update_direction()
+
+    def update_direction(self):
+        if self.direction == "left":
+            self.hitbox = [(15, 40), (380, 10), (380, 70)]
+            self.spike = [(0, 40), (400, 0), (400, 80)]
+        if self.direction == "right":
+            self.hitbox = [(15, 10), (15, 70), (380, 40)]
+            self.spike = [(0, 0), (0, 80), (400, 40)]
 
     def surface(self):
         surf = pygame.Surface((self.width, self.height))
-        surf.fill((0,0,255))
+        surf.fill((255,0,0))
         return surf
 
     def draw(self, surface):
@@ -32,6 +45,9 @@ class Spike():
             return
         self.new_surface.set_alpha(self.alpha)
         surface.blit(self.new_surface, self.pos)
+        if self.spike_hitbox:
+            pygame.draw.polygon(surface, (211,211,211), self.spike)
+            pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
 
 class Fireball():
     """Spawns from anywhere and moves in a straight line. Speeds up the higher the difficulty number."""
