@@ -20,7 +20,6 @@ class Spike():
 
     def update(self, dt):
         self.age += dt
-        x, y = self.pos
         if self.age > self.end:
             self.dead = True
         if self.age > 150:
@@ -94,7 +93,46 @@ class Arena():
     def __init__(self, res_screen):
         # define screen and color
         self.screen = res_screen
-        self.color
+        self.color = (0,0,0)
+        self.spikes = []
+
+    def update(self, dt):
+        self._birth_spikes(dt)
+        self.update_spikes(dt)
+
+    def _birth_spikes(self, dt):
+        spawn_rate = self._set_spawn_spikes
+        screen_height = self.screen[-1]
+        spike_height = 80
+        y = random.randrange(0, screen_height, spike_height)
+        direction = random.choice("left", "right")
+        if direction == "left":
+            x = 0
+        if direction == "right":
+            x = 800
+        pos = (x, y)
+        spike = Spike(pos, direction)
+        if dt > spawn_rate:
+            self.spikes.insert(0, spike)
+            spawn_rate += dt
+
+    def update_spikes(self, dt):
+        for idx, spike in enumerate(self.spikes):
+            spike.update(dt)
+            if spike.dead:
+                del self.particles[idx]
+
+    def _set_spawn_spikes(self, dt):
+        if dt < 900:
+            return 300
+        if dt < 1800:
+            return 210
+        if dt > 1800:
+            return 150
+
+    def draw(self, surface):
+        for spike in self.spikes:
+            spike.draw(surface)
 
 def main():
     pygame.init()
@@ -112,3 +150,6 @@ def main():
         
         dt = clock.tick(30)
     pygame.quit()
+
+if __name__ == "__main__":
+    main()
