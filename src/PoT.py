@@ -7,13 +7,12 @@ class Spike():
     def __init__(self, pos = (0,0), direction = ''):
         self.pos = pos
         self.width = 400
-        self.height = 80
+        self.height = 75
         self.age = 0
         self.end = 1800
         self.dead = False
         self.spike_hitbox = False
         self.new_surface = self.surface()
-        self.alpha = 255
         self.hitbox = []
         self.spike = []
         self.direction = direction
@@ -29,11 +28,11 @@ class Spike():
     def update_direction(self):
         x, y = self.pos
         if self.direction == "right":
-            self.hitbox = [(x + 15, y + 40), (x + 380, y + 10), (x + 380, y + 70)]
-            self.spike = [(x, y + 40), (x + 400, y), (x + 400, y + 80)]
+            self.hitbox = [(x + 15, y + 35), (x + 380, y + 15), (x + 380, y + 60)]
+            self.spike = [(x, y + 35), (x + 400, y + 5), (x + 400, y + 70)]
         if self.direction == "left":
-            self.hitbox = [(x + 15, y + 10), (x + 15, y + 70), (x + 380, y + 40)]
-            self.spike = [(x, y + 0), (x, y + 80), (x + 400, y + 40)]
+            self.hitbox = [(x + 15, y + 15), (x + 15, y + 60), (x + 380, y + 35)]
+            self.spike = [(x, y + 5), (x, y + 70), (x + 400, y + 35)]
 
     def surface(self):
         surf = pygame.Surface((self.width, self.height))
@@ -43,7 +42,7 @@ class Spike():
     def draw(self, surface):
         if self.dead:
             return
-        self.new_surface.set_alpha(self.alpha)
+        self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spike_hitbox:
             pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
@@ -51,7 +50,7 @@ class Spike():
 
 class Fireball():
     """Spawns from anywhere and moves in a straight line. Speeds up the higher the difficulty number."""
-    def __init__(self):
+    def __init__(self, pos):
         # Defines position, size of the fireballs, color, shape, and speed
         self.pos
         self.size
@@ -95,26 +94,36 @@ class Arena():
         # define screen and color
         self.screen = res_screen
         self.color = (0,0,0)
+        self.time = 0
         self.spikes = []
         self.birth_rate = 0
+        self.spike_chance = None
 
     def update(self, dt):
+        self.what_spawn_chance(dt)
         self.spawn_spike()
         self._birth_spikes(dt)
         self.update_spikes(dt)
 
+    def what_spawn_chance(self, dt):
+        self.time += dt
+        if self.time < 60000:
+            self.spike_chance = random.randint(0,80)
+        if self.time > 60000:
+            self.spike_chance = random.randint(0,50)
+        if self.time > 120000:
+            self.spike_chance = random.randint(0,30)
+
     def spawn_spike(self):
-        output = random.choice(["no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", 
-                                "no", "no", "no", "no", "no", "no", "yes"])
-        if output == "yes":
+        if self.spike_chance == 30:
             self.birth_rate = 1
-        if output == "no":
+        else:
             self.birth_rate = 0
 
     def _birth_spikes(self, dt):
         for count in range(self.birth_rate):
             screen_height = self.screen[1]
-            y = random.randrange(0, screen_height, 80)
+            y = random.randrange(0, screen_height, 75)
             direction = random.choice(["left", "right"])
             if direction == "left":
                 x = 0
@@ -152,7 +161,7 @@ def main():
         arena.update(dt)
         arena.draw(screen)
         pygame.display.flip()
-        dt = clock.tick(30)
+        dt = clock.tick(60)
     pygame.quit()
 
 if __name__ == "__main__":
