@@ -100,8 +100,6 @@ class Arena():
         self.spike_chance = None
 
     def update(self, dt):
-        self.what_spawn_chance(dt)
-        self.spawn_spike()
         self._birth_spikes(dt)
         self.update_spikes(dt)
 
@@ -121,6 +119,9 @@ class Arena():
             self.birth_rate = 0
 
     def _birth_spikes(self, dt):
+        self.what_spawn_chance(dt)
+        self.spawn_spike()
+        print(self.spike_chance)
         for count in range(self.birth_rate):
             screen_height = self.screen[1]
             y = random.randrange(0, screen_height, 75)
