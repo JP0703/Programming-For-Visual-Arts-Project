@@ -9,7 +9,7 @@ class Spike():
         self.width = 400
         self.height = 80
         self.age = 0
-        self.end = 300
+        self.end = 1800
         self.dead = False
         self.spike_hitbox = False
         self.new_surface = self.surface()
@@ -22,17 +22,18 @@ class Spike():
         self.age += dt
         if self.age > self.end:
             self.dead = True
-        if self.age > 150:
+        if self.age > 900:
             self.spike_hitbox = True
         self.update_direction()
 
     def update_direction(self):
-        if self.direction == "left":
-            self.hitbox = [(15, 40), (380, 10), (380, 70)]
-            self.spike = [(0, 40), (400, 0), (400, 80)]
+        x, y = self.pos
         if self.direction == "right":
-            self.hitbox = [(15, 10), (15, 70), (380, 40)]
-            self.spike = [(0, 0), (0, 80), (400, 40)]
+            self.hitbox = [(x + 15, y + 40), (x + 380, y + 10), (x + 380, y + 70)]
+            self.spike = [(x, y + 40), (x + 400, y), (x + 400, y + 80)]
+        if self.direction == "left":
+            self.hitbox = [(x + 15, y + 10), (x + 15, y + 70), (x + 380, y + 40)]
+            self.spike = [(x, y + 0), (x, y + 80), (x + 400, y + 40)]
 
     def surface(self):
         surf = pygame.Surface((self.width, self.height))
@@ -45,8 +46,8 @@ class Spike():
         self.new_surface.set_alpha(self.alpha)
         surface.blit(self.new_surface, self.pos)
         if self.spike_hitbox:
-            pygame.draw.polygon(surface, (211,211,211), self.spike)
             pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
+            pygame.draw.polygon(surface, (116,116,116), self.spike)
 
 class Fireball():
     """Spawns from anywhere and moves in a straight line. Speeds up the higher the difficulty number."""
@@ -95,40 +96,39 @@ class Arena():
         self.screen = res_screen
         self.color = (0,0,0)
         self.spikes = []
+        self.birth_rate = 0
 
     def update(self, dt):
+        self.spawn_spike()
         self._birth_spikes(dt)
         self.update_spikes(dt)
 
+    def spawn_spike(self):
+        output = random.choice(["no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", "no", 
+                                "no", "no", "no", "no", "no", "no", "yes"])
+        if output == "yes":
+            self.birth_rate = 1
+        if output == "no":
+            self.birth_rate = 0
+
     def _birth_spikes(self, dt):
-        spawn_rate = self._set_spawn_spikes
-        screen_height = self.screen[-1]
-        spike_height = 80
-        y = random.randrange(0, screen_height, spike_height)
-        direction = random.choice("left", "right")
-        if direction == "left":
-            x = 0
-        if direction == "right":
-            x = 800
-        pos = (x, y)
-        spike = Spike(pos, direction)
-        if dt > spawn_rate:
+        for count in range(self.birth_rate):
+            screen_height = self.screen[1]
+            y = random.randrange(0, screen_height, 80)
+            direction = random.choice(["left", "right"])
+            if direction == "left":
+                x = 0
+            if direction == "right":
+                x = 400
+            pos = (x, y)
+            spike = Spike(pos, direction)
             self.spikes.insert(0, spike)
-            spawn_rate += dt
 
     def update_spikes(self, dt):
         for idx, spike in enumerate(self.spikes):
             spike.update(dt)
             if spike.dead:
-                del self.particles[idx]
-
-    def _set_spawn_spikes(self, dt):
-        if dt < 900:
-            return 300
-        if dt < 1800:
-            return 210
-        if dt > 1800:
-            return 150
+                del self.spikes[idx]
 
     def draw(self, surface):
         for spike in self.spikes:
@@ -147,7 +147,11 @@ def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-        
+        black = pygame.Color(0,0,0)
+        screen.fill(black)
+        arena.update(dt)
+        arena.draw(screen)
+        pygame.display.flip()
         dt = clock.tick(30)
     pygame.quit()
 
