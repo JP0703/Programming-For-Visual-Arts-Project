@@ -39,9 +39,13 @@ class Spike():
         return surf
 
     def draw(self, surface):
+        x, y = self.pos
         if self.dead:
             return
-        self.new_surface.set_alpha(255)
+        if self.spawn:
+            self.new_surface.set_alpha(0)
+        else:
+            self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spawn:
             pygame.draw.polygon(surface, (116,116,116), self.spike)
