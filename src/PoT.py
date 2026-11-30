@@ -2,7 +2,7 @@ import pygame
 import random
 
 class Spike():
-    def __init__(self, pos = (0,0), direction = '', life = 1800, spawn = 900):
+    def __init__(self, pos, direction, life, spawn):
         self.pos = pos
         self.width = 400
         self.height = 75
@@ -53,12 +53,10 @@ class Spike():
 
 class Fireball():
     def __init__(self, pos, direction):
-        self.pos = pos
-        self.x = self.pos[0]
-        self.y = self.pos[1]
+        self.x = pos[0]
+        self.y = pos[1]
         self.size = 30
         self.dead = False
-        self.surf = self.surface()
         self.direction = direction
         self.speed = None
         self.time = 0
@@ -99,17 +97,10 @@ class Fireball():
         if y > 600:
             self.dead = True
 
-    def surface(self):
-        surf = pygame.Surface((self.size, self.size))
-        return surf
-
     def draw(self, surface):
-        x, y = self.pos
         if self.dead:
             return
-        self.surf.set_alpha(255)
-        surface.blit(self.surf, self.pos)
-        pygame.draw.rect(surface, (255, 165, 0), (x, y, self.size, self.size))
+        pygame.draw.rect(surface, (255, 165, 0), (self.x, self.y, self.size, self.size))
         pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 class Crusher():
@@ -117,9 +108,8 @@ class Crusher():
     be passed when down. Dissappears after some time, allowing the player to move into that area. Spawns more the higher the
     difficulty number"""
     def __init__(self, pos, life, spawn):
-        self.pos = pos
-        self.x = self.pos[0]
-        self.y = self.pos[1]
+        self.x = pos[0]
+        self.y = pos[1]
         self.size = 200
         self.color = (150, 75, 0)
         self.age = 0
@@ -129,7 +119,6 @@ class Crusher():
         self.spawn_now = False
         self.hitbox = None
         self.no_kill = False
-        self.new_surface = self.surface()
 
     def update(self, dt):
         self.age += dt
@@ -147,23 +136,15 @@ class Crusher():
         if self.age > (self.spawn + 500):
             self.no_kill = True
 
-    def surface(self):
-        surf = pygame.Surface((self.size, self.size))
-        surf.fill((255,0,0))
-        return surf
-
     def draw(self, surface):
         if self.dead:
             return
-        self.new_surface.set_alpha(255)
-        surface.blit(self.new_surface, self.pos)
+        pygame.draw.rect(surface, (255, 0, 0), (self.x, self.y, self.size, self.size))
         if self.spawn_now:
             pygame.draw.rect(surface, self.color, (self.x, self.y, self.size, self.size))
             pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 class LavaPit():
-    """Spawns after a certain time around the arena, making it smaller. Only a certain amount of area is effected by the lava,
-    so the player can actually play. If the players goes over it, they fall and die."""
     def __init__(self, pos, screen, number):
         self.width = screen[0]
         self.height = screen[1]
@@ -172,16 +153,17 @@ class LavaPit():
         self.age = 0
         self.time = number
         self.spawn = False
-        self.new_surf = self.draw_surface()
         self.hitbox_1 = (0, 0, 800, 95)
         self.hitbox_2 = (0, 0, 95, 600)
         self.hitbox_3 = (0, 505, 800, 95)
         self.hitbox_4 = (705, 0, 95, 600)
+        self.line = 50
 
-    def update(self, dt):
-        self.age += dt
+    def update(self, time):
+        self.age = time
         if self.age > self.time:
             self.spawn = True
+            self.line = 100
             self.update_hitbox()
 
     def update_hitbox(self):
@@ -190,33 +172,18 @@ class LavaPit():
         self.hitbox_3 = (0, 405, 800, 195)
         self.hitbox_4 = (605, 0, 195, 600)
 
-    def draw_surface(self):
-        surf = pygame.Surface((self.width, self.height))
-        return surf
-
     def draw(self, surface):
-        self.new_surf.set_alpha(255)
-        pygame.draw.rect(surface, self.color, (0,0,800,600), 100)
-        pygame.draw.rect(surface, (0,0,255), self.hitbox_1)
-        pygame.draw.rect(surface, (0,0,255), self.hitbox_2)
-        pygame.draw.rect(surface, (0,0,255), self.hitbox_3)
-        pygame.draw.rect(surface, (0,0,255), self.hitbox_4)
-        if self.spawn:
-            pygame.draw.rect(surface, self.color, (0,0,800,600), 200)
-            pygame.draw.rect(surface, (0,0,255), (0,0,800,600), 190)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_1)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_2)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_3)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_4)
+        pygame.draw.rect(surface, self.color, (0,0,800,600), self.line)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_1, 2)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_2, 2)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_3, 2)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_4, 2)
 
 class PlayerHitbox():
-    """This is the player's hitbox, it is invisible to the player. It checks if it hits a obstacle, and once it does, the player 
-    game overs."""
     def __init__(self, pos):
         self.x = pos[0]
         self.y = pos[1]
         self.size = 30
-        self.alpha = 255
         self.walking_right = False
         self.walking_left = False
         self.walking_up = False
@@ -224,35 +191,29 @@ class PlayerHitbox():
         self.dashing = False
         self.standing = True
         self.hit = False
-        self.hitbox = (self.x + 5, self.y + 5, 20, 20)
-        self.time = 0
+        self.hitbox = (self.x + 2.5, self.y + 2.5, 25, 25)
+        self.speed = 0.5
 
-    def update(self, dt):
-        self.time += dt
+    def update(self, time):
+        self.set_speed(time)
         self.walking()
         self.reset_pos()
         self.dash()
         self._hit()
+
+    def set_speed(self, time):
+        if time > 120000:
+            self.speed = 0.8
    
-    def walking(self, dt):
-        if self.time < 120000:
-            if self.walking_left:
-                self.x -= self.size*.5
-            if self.walking_right:
-                self.x += self.size*.5
-            if self.walking_up:
-                self.y -= self.size*.5
-            if self.walking_down:
-                self.y += self.size*.5
-        if self.time > 120000:
-            if self.walking_left:
-                self.x -= self.size*.8
-            if self.walking_right:
-                self.x += self.size*.8
-            if self.walking_up:
-                self.y -= self.size*.8
-            if self.walking_down:
-                self.y += self.size*.8
+    def walking(self):
+        if self.walking_left:
+            self.x -= self.size*self.speed
+        if self.walking_right:
+            self.x += self.size*self.speed
+        if self.walking_up:
+            self.y -= self.size*self.speed
+        if self.walking_down:
+            self.y += self.size*self.speed
 
     def reset_pos(self):
         if self.x < 0:
@@ -272,6 +233,9 @@ class PlayerHitbox():
         if self.hit:
             pass
 
+    def draw(self, surface):
+        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
+
 class Arena():
     def __init__(self, screen_res):
         self.screen = screen_res
@@ -284,6 +248,7 @@ class Arena():
         self.fireballs = []
         self.crushers = []
         self.lava_pit = []
+        self.player_sprite = []
         self.spike_rate = 0
         self.fireball_rate = 0
         self.crusher_rate = 0
@@ -299,15 +264,15 @@ class Arena():
         self._update_fireball()
         self._birth_crusher()
         self._update_crusher(dt)
-        self._update_lava(dt)
+        self._update_lava()
         self._birth_lava()
+        self._spawn_player()
+        self._update_player()
 
     def _update_time(self, dt):
         self.time += dt
 
     def _update_obstacle_timing(self):
-        if self.time < 10000:
-            pass
         if self.time > 10000:
             self.obstacle_chance = random.randint(0,350)
             self.life = 5000
@@ -320,6 +285,7 @@ class Arena():
             self.obstacle_chance_chance = random.randint(0,150)
             self.life = 3000
             self.spawn = 1000
+        print(self.obstacle_chance)
         self.spawn_spike()
         self.spawn_crusher()
 
@@ -354,14 +320,13 @@ class Arena():
                 del self.spikes[idx]
 
     def what_fireball_chance(self):
-        if self.time < 5000:
-            pass
         if self.time > 5000:
             self.fireball_chance = random.randint(0,200)
         if self.time > 60000:
             self.fireball_chance = random.randint(0,100)
         if self.time > 120000:
             self.fireball_chance = random.randint(0,50)
+        print(self.fireball_chance)
         self.spawn_fireball()
 
     def spawn_fireball(self):
@@ -419,9 +384,18 @@ class Arena():
             lava = LavaPit(pos, self.screen, number)
             self.lava_pit.insert(0, lava)
 
-    def _update_lava(self, dt):
+    def _update_lava(self):
         for idx, lava in enumerate(self.lava_pit):
-            lava.update(dt)
+            lava.update(self.time)
+
+    def _spawn_player(self):
+        pos = (370, 270)
+        player = PlayerHitbox(pos)
+        self.player_sprite.insert(0, player)
+
+    def _update_player(self):
+        for idx, player in enumerate(self.player_sprite):
+            player.update(self.time)
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
@@ -433,6 +407,8 @@ class Arena():
             spike.draw(surface)
         for fireball in self.fireballs:
             fireball.draw(surface)
+        for player in self.player_sprite:
+            player.draw(surface)
 
 def main():
     pygame.init()
@@ -454,11 +430,7 @@ def main():
         arena.update(dt)
         arena.draw(screen)
         pygame.display.flip()
-        dt = clock.tick(60)
-        frame += 1
-        time += dt
-        print(frame)
-        print(time)
+        dt = clock.tick(30)
     pygame.quit()
 
 if __name__ == "__main__":
