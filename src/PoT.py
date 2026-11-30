@@ -188,7 +188,6 @@ class LavaPit():
 
     def draw_surface(self):
         surf = pygame.Surface((self.width, self.height))
-        surf.fill((175, 125, 0))
         return surf
 
     def draw(self, surface):
@@ -368,6 +367,7 @@ class Arena():
             lava.update(dt)
 
     def draw(self, surface):
+        pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
         for lava in self.lava_pit:
             lava.draw(surface)
         for crusher in self.crushers:
