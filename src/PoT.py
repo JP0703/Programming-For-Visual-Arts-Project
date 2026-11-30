@@ -112,12 +112,40 @@ class Crusher():
     """Spawns in a random area, killing the player if landed above them. The area flashes red before coming down, and cannot
     be passed when down. Dissappears after some time, allowing the player to move into that area. Spawns more the higher the
     difficulty number"""
-    def __init__(self):
-        # Defines position, size, color, and speed
-        self.pos
-        self.size
-        self.color
-        self.speed
+    def __init__(self, pos, life, spawn):
+        self.pos = pos
+        self.size = 200
+        self.color = (150, 75, 0)
+        self.age = 0
+        self.life = life
+        self.spawn = spawn
+        self.dead = False
+        self.spawn_now = False
+        self.hitbox = None
+        self.new_surface = self.surface()
+
+    def update(self, dt):
+        self.age += dt
+        if self.age > self.life:
+            self.dead = True
+        if self.age > self.spawn:
+            self.spawn_now = True
+
+    def surface(self):
+        surf = pygame.Surface((self.size, self.size))
+        surf.fill((255,0,0))
+        return surf
+
+    def draw(self, surface):
+        x, y = self.pos 
+        if self.dead:
+            return
+        self.new_surface.set_alpha(255)
+        surface.blit(self.new_surface, self.pos)
+        if self.spawn_now:
+            self.hitbox = (x + 5, y + 5 , 195, 195)
+            pygame.draw(surface, (0, 0, 255), self.hitbox, 2)
+            pygame.draw(surface, self.color, (x, y, self.size, self.size))
 
 class LavaPit():
     """Spawns after a certain time around the arena, making it smaller. Only a certain amount of area is effected by the lava,
