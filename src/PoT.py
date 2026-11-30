@@ -184,8 +184,10 @@ class LavaPit():
         self.new_surf.set_alpha(255)
         if self.spawn_1:
             pygame.draw.rect(surface, self.color, (0,0,800,600), 100)
+            pygame.draw.rect(surface, (0,0,255), (0,0,800,600), 90)
         if self.spawn_2:
             pygame.draw.rect(surface, self.color, (0,0,800,600), 200)
+            pygame.draw.rect(surface, (0,0,255), (0,0,800,600), 190)
 
 class PlayerHitbox():
     """This is the player's hitbox, it is invisible to the player. It checks if it hits a obstacle, and once it does, the player 
