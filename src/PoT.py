@@ -123,6 +123,7 @@ class Crusher():
         self.dead = False
         self.spawn_now = False
         self.hitbox = None
+        self.no_kill = False
         self.new_surface = self.surface()
 
     def update(self, dt):
@@ -131,6 +132,11 @@ class Crusher():
             self.dead = True
         if self.age > self.spawn:
             self.spawn_now = True
+        self.update_killbox()
+
+    def update_killbox(self):
+        if self.age > (self.spawn + 500):
+            self.no_kill = True
 
     def surface(self):
         surf = pygame.Surface((self.size, self.size))
