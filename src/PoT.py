@@ -2,8 +2,6 @@ import pygame
 import random
 
 class Spike():
-    """Spawns from the sides of the arena horizontally, stays for a few seconds, and leaves. Before it comes onto screen,
-    a red flashing particle appears where it spawns. More spawn at a time the higher the difficulty number."""
     def __init__(self, pos = (0,0), direction = ''):
         self.pos = pos
         self.width = 400
@@ -49,9 +47,7 @@ class Spike():
             pygame.draw.polygon(surface, (116,116,116), self.spike)
 
 class Fireball():
-    """Spawns from anywhere and moves in a straight line. Speeds up the higher the difficulty number."""
     def __init__(self, pos, direction):
-        # Defines position, size of the fireballs, color, and speed
         self.pos = pos
         self.x = self.pos[0]
         self.y = self.pos[1]
@@ -142,10 +138,7 @@ class PlayerHitbox():
         self.shape
 
 class Arena():
-    """The arena is the background of the game and where the player spawns. They start in the middle, over a lava pit. The edges of the arena turn 
-    into lava pits, making the area smaller."""
     def __init__(self, screen_res):
-        # define screen and color
         self.screen = screen_res
         self.color = (0,0,0)
         self.speed = None
