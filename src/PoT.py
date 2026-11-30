@@ -21,7 +21,7 @@ class Spike():
         if self.age > self.end:
             self.dead = True
         if self.age > self.spawn_now:
-            self.spike_hitbox = True
+            self.spawn = True
         self.update_direction()
 
     def update_direction(self):
@@ -43,7 +43,7 @@ class Spike():
             return
         self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
-        if self.spike_hitbox:
+        if self.spawn:
             pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
             pygame.draw.polygon(surface, (116,116,116), self.spike)
 
@@ -172,6 +172,8 @@ class Arena():
         self.color = (0,0,0)
         self.speed = None
         self.time = 0
+        self.life = None
+        self.spawn = None
         self.spikes = []
         self.fireballs = []
         self.spike_rate = 0
@@ -189,13 +191,19 @@ class Arena():
     def _update_time(self, dt):
         self.time += dt
 
-    def what_spike_chance(self):
+    def _update_obstacle_timing(self):
         if self.time < 60000:
             self.spike_chance = random.randint(0,90)
+            self.life = 5000
+            self.spawn = 3000
         if self.time > 60000:
             self.spike_chance = random.randint(0,50)
+            self.life = 4000
+            self.spawn = 2000
         if self.time > 120000:
             self.spike_chance = random.randint(0,30)
+            self.life = 3000
+            self.spawn = 1000
         self.spawn_spike()
 
     def spawn_spike(self):
@@ -205,7 +213,7 @@ class Arena():
             self.spike_rate = 0
 
     def _birth_spikes(self):
-        self.what_spike_chance()
+        self._update_obstacle_timing()
         for count in range(self.spike_rate):
             screen_height = self.screen[1]
             y = random.randrange(0, screen_height, 75)
@@ -215,7 +223,7 @@ class Arena():
             if direction == "right":
                 x = 400
             pos = (x, y)
-            spike = Spike(pos, direction)
+            spike = Spike(pos, direction, self.life, self.spawn)
             self.spikes.insert(0, spike)
 
     def _update_spikes(self, dt):
@@ -272,7 +280,6 @@ class Arena():
             spike.draw(surface)
         for fireball in self.fireballs:
             fireball.draw(surface)
-        print(self.fireballs)
 
 def main():
     pygame.init()
@@ -281,8 +288,10 @@ def main():
     pygame.display.set_caption("Pit of Trials Game")
     clock = pygame.time.Clock()
     dt = 0
+    time = 0
     arena = Arena(resolution)
     running = True
+    frame = 0
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -293,6 +302,10 @@ def main():
         arena.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60)
+        frame += 1
+        time += dt
+        print(frame)
+        print(time)
     pygame.quit()
 
 if __name__ == "__main__":
