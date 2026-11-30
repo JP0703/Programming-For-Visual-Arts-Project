@@ -53,12 +53,15 @@ class Fireball():
     def __init__(self, pos, direction):
         # Defines position, size of the fireballs, color, and speed
         self.pos = pos
+        self.x = self.pos[0]
+        self.y = self.pos[1]
         self.size = 30
         self.dead = False
         self.surf = self.surface()
         self.direction = direction
         self.speed = None
         self.time = 0
+        self.hitbox = (self.x + 6, self.y + 6, 24, 24)
 
     def update(self, time):
         self.speed_fireball(time)
@@ -73,17 +76,16 @@ class Fireball():
             self.speed = 1
 
     def update_pos(self):
-        x, y = self.pos
         if self.direction == "down":
-            y += self.speed * 30
+            self.y += self.speed * 30
         if self.direction == "up":
-            y -= self.speed * 30
+            self.y -= self.speed * 30
         if self.direction == "right":
-            x += self.speed * 30
+            self.x += self.speed * 30
         if self.direction == "left":
-            x -= self.speed * 30
-        self.pos = (x, y)
-        self.death(x, y)
+            self.x -= self.speed * 30
+        self.pos = (self.x, self.y)
+        self.death(self.x, self.y)
 
     def death(self, x, y):
         if x < -28:
@@ -106,7 +108,7 @@ class Fireball():
             return
         self.surf.set_alpha(255)
         surface.blit(self.surf, self.pos)
-        pygame.draw.rect(surface, (0, 0, 255), (x, y, self.size*0.8, self.size*0.8), 2)
+        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
         pygame.draw.rect(surface, (255, 165, 0), (x, y, self.size, self.size))
 
 class Crusher():
