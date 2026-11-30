@@ -4,8 +4,7 @@ import random
 class Spike():
     def __init__(self, pos, direction, life, spawn):
         self.pos = pos
-        self.width = 400
-        self.height = 75
+        self.size = (400, 75)
         self.age = 0
         self.end = life
         self.spawn_now = spawn
@@ -34,12 +33,11 @@ class Spike():
             self.spike = [(x, y + 5), (x, y + 70), (x + 400, y + 35)]
 
     def surface(self):
-        surf = pygame.Surface((self.width, self.height))
+        surf = pygame.Surface((self.size[0], self.size[1]))
         surf.fill((255,0,0))
         return surf
 
     def draw(self, surface):
-        x, y = self.pos
         if self.dead:
             return
         if self.spawn:
@@ -51,15 +49,14 @@ class Spike():
             pygame.draw.polygon(surface, (116,116,116), self.spike)
             pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
 
+
 class Fireball():
     def __init__(self, pos, direction):
-        self.x = pos[0]
-        self.y = pos[1]
+        self.x, self.y = pos
         self.size = 30
         self.dead = False
         self.direction = direction
         self.speed = None
-        self.time = 0
         self.hitbox = None
 
     def update(self, time):
@@ -83,18 +80,11 @@ class Fireball():
             self.x += self.speed * 30
         if self.direction == "left":
             self.x -= self.speed * 30
-        self.pos = (self.x, self.y)
         self.hitbox = (self.x + 5, self.y + 5, 20, 20)
         self.death(self.x, self.y)
 
     def death(self, x, y):
-        if x < -28:
-            self.dead = True
-        if x > 800:
-            self.dead = True
-        if y < -28:
-            self.dead = True
-        if y > 600:
+        if x < -28 or x > 800 or y < -28 or y > 600:
             self.dead = True
 
     def draw(self, surface):
@@ -103,15 +93,11 @@ class Fireball():
         pygame.draw.rect(surface, (255, 165, 0), (self.x, self.y, self.size, self.size))
         pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
+
 class Crusher():
-    """Spawns in a random area, killing the player if landed above them. The area flashes red before coming down, and cannot
-    be passed when down. Dissappears after some time, allowing the player to move into that area. Spawns more the higher the
-    difficulty number"""
     def __init__(self, pos, life, spawn):
-        self.x = pos[0]
-        self.y = pos[1]
+        self.x, self.y = pos
         self.size = 200
-        self.color = (150, 75, 0)
         self.age = 0
         self.life = life
         self.spawn = spawn
@@ -130,7 +116,7 @@ class Crusher():
         self.update_killbox()
 
     def update_hitbox(self):
-        self.hitbox = (self.x + 5, self.y + 5 , 190, 190)
+        self.hitbox = (self.x+5,self.y+5,190,190)
 
     def update_killbox(self):
         if self.age > (self.spawn + 500):
@@ -139,24 +125,25 @@ class Crusher():
     def draw(self, surface):
         if self.dead:
             return
-        pygame.draw.rect(surface, (255, 0, 0), (self.x, self.y, self.size, self.size))
+        pygame.draw.rect(surface, (255,0,0), (self.x,self.y,self.size,self.size))
         if self.spawn_now:
-            pygame.draw.rect(surface, self.color, (self.x, self.y, self.size, self.size))
-            pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
+            pygame.draw.rect(surface, (150,75,0), (self.x, self.y,self.size,self.size))
+            pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
+
 
 class LavaPit():
     def __init__(self, pos, screen, number):
         self.width = screen[0]
         self.height = screen[1]
         self.pos = pos
-        self.color = (255, 100, 0)
+        self.color = (255,100,0)
         self.age = 0
         self.time = number
         self.spawn = False
-        self.hitbox_1 = (0, 0, 800, 95)
-        self.hitbox_2 = (0, 0, 95, 600)
-        self.hitbox_3 = (0, 505, 800, 95)
-        self.hitbox_4 = (705, 0, 95, 600)
+        self.hitbox_1 = (0,0,800,95)
+        self.hitbox_2 = (0,0,95,600)
+        self.hitbox_3 = (0,505,800,95)
+        self.hitbox_4 = (705,0,95,600)
         self.line = 50
 
     def update(self, time):
@@ -179,13 +166,13 @@ class LavaPit():
         pygame.draw.rect(surface, (0,0,255), self.hitbox_3, 2)
         pygame.draw.rect(surface, (0,0,255), self.hitbox_4, 2)
 
+
 class PlayerHitbox():
     def __init__(self, pos):
-        self.x = pos[0]
-        self.y = pos[1]
+        self.x, self.y = pos
         self.size = 30
         self.lives = 3
-        self.hitbox = (self.x + 2.5, self.y + 2.5, 25, 25)
+        self.hitbox = (self.x+2.5,self.y+2.5,25,25)
         self.speed = 0.5
         self.walking_right = False
         self.walking_left = False
@@ -229,9 +216,9 @@ class PlayerHitbox():
 
     def dash(self):
         if self.dashing:
-            self.hitbox = (-30, -30, 25, 25)
+            self.hitbox = (-30,-30,25,25)
         else:
-            self.hitbox = (self.x + 2.5, self.y + 2.5, 25, 25)
+            self.hitbox = (self.x+2.5,self.y+2.5,25,25)
 
     def _hit(self):
         if self.hit:
@@ -240,7 +227,10 @@ class PlayerHitbox():
             self.dead = True
 
     def draw(self, surface):
+        if self.dead:
+            return
         pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
+
 
 class Arena():
     def __init__(self, screen_res):
@@ -291,7 +281,6 @@ class Arena():
             self.obstacle_chance_chance = random.randint(0,150)
             self.life = 3000
             self.spawn = 1000
-        print(self.obstacle_chance)
         self.spawn_spike()
         self.spawn_crusher()
 
@@ -332,7 +321,6 @@ class Arena():
             self.fireball_chance = random.randint(0,100)
         if self.time > 120000:
             self.fireball_chance = random.randint(0,50)
-        print(self.fireball_chance)
         self.spawn_fireball()
 
     def spawn_fireball(self):
@@ -416,6 +404,7 @@ class Arena():
         for player in self.player_sprite:
             player.draw(surface)
 
+
 def main():
     pygame.init()
     resolution = (800, 600)
@@ -437,6 +426,7 @@ def main():
         pygame.display.flip()
         dt = clock.tick(30)
     pygame.quit()
+
 
 if __name__ == "__main__":
     main()
