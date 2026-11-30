@@ -423,10 +423,9 @@ def main():
     pygame.display.set_caption("Pit of Trials Game")
     clock = pygame.time.Clock()
     dt = 0
-    time = 0
+    extra_time = 0
     arena = Arena(resolution)
     running = True
-    frame = 0
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
