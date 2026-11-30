@@ -50,7 +50,7 @@ class Spike():
 
 class Fireball():
     """Spawns from anywhere and moves in a straight line. Speeds up the higher the difficulty number."""
-    def __init__(self, pos):
+    def __init__(self, pos, direction):
         # Defines position, size of the fireballs, color, and speed
         self.pos = pos
         self.size = 30
@@ -58,9 +58,34 @@ class Fireball():
         self.life = 30
         self.dead = False
         self.surf = self.surface()
+        self.direction = direction
+        self.speed = None
 
     def update(self, dt):
-        
+        self.speed_fireball(dt)
+        self.update_pos()
+
+    def speed_fireball(self, dt):
+        time = 0
+        time += dt
+        if dt < 60000:
+            self.speed = 0.1
+        if dt > 60000:
+            self.speed = 0.5
+        if dt > 120000:
+            self.speed = 1
+
+    def update_pos(self):
+        x, y = self.pos
+        if self.direction == "down":
+            y += self.speed * 30
+        if self.direction == "up":
+            y -= self.speed * 30
+        if self.direction == "right":
+            x += self.speed * 30
+        if self.direction == "left":
+            x -= self.speed * 30
+        self.pos = (x, y)
 
     def surface(self):
         surf = pygame.Surface((self.size, self.size))
