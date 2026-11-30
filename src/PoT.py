@@ -54,19 +54,17 @@ class Fireball():
         # Defines position, size of the fireballs, color, and speed
         self.pos = pos
         self.size = 30
-        self.age = 0
-        self.life = 30
         self.dead = False
         self.surf = self.surface()
         self.direction = direction
         self.speed = None
         self.time = 0
 
-    def update(self, dt, time):
-        self.speed_fireball(dt, time)
+    def update(self, time):
+        self.speed_fireball(time)
         self.update_pos()
 
-    def speed_fireball(self, dt, time):
+    def speed_fireball(self, time):
         if time < 60000:
             self.speed = 0.05
         if time > 60000:
@@ -85,6 +83,17 @@ class Fireball():
         if self.direction == "left":
             x -= self.speed * 30
         self.pos = (x, y)
+        self.death(x, y)
+
+    def death(self, x, y):
+        if x < -28:
+            self.dead = True
+        if x > 828:
+            self.dead = True
+        if y < -28:
+            self.dead = True
+        if y > 628:
+            self.dead = True
 
     def surface(self):
         surf = pygame.Surface((self.size, self.size))
@@ -150,7 +159,7 @@ class Arena():
         self._birth_spikes()
         self._update_spikes(dt)
         self._birth_fireball()
-        self._update_fireball(dt)
+        self._update_fireball()
 
     def _update_time(self, dt):
         self.time += dt
@@ -227,26 +236,18 @@ class Arena():
             fireball = Fireball(pos, direction)
             self.fireballs.insert(0, fireball)
         
-    def _update_fireball(self, dt):
+    def _update_fireball(self):
         for idx, fireball in enumerate(self.fireballs):
-            fireball.update(dt, self.time)
-            try:
-                if self.fireballs[0].pos[1] > 630:
-                    del self.fireballs[len(self.fireballs)]
-                if self.fireballs[0].pos[1] < -30:
-                    del self.fireballs[len(self.fireballs)]
-                if self.fireballs[0].pos[0] > 830:
-                    del self.fireballs[len(self.fireballs)]
-                if self.fireballs[0].pos[0] < -30:
-                    del self.fireballs[len(self.fireballs)]
-            except IndexError:
-                pass
+            fireball.update(self.time)
+            if fireball.dead:
+                del self.fireballs[idx]
 
     def draw(self, surface):
         for spike in self.spikes:
             spike.draw(surface)
         for fireball in self.fireballs:
             fireball.draw(surface)
+        print(self.fireballs)
 
 def main():
     pygame.init()
