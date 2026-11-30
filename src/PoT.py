@@ -13,7 +13,7 @@ class Spike():
         self.dead = False
         self.spike_hitbox = False
         self.new_surface = self.surface()
-        self.hitbox = []
+        self.hitbox = None
         self.spike = []
         self.direction = direction
 
@@ -61,7 +61,7 @@ class Fireball():
         self.direction = direction
         self.speed = None
         self.time = 0
-        self.hitbox = (self.x + 6, self.y + 6, 24, 24)
+        self.hitbox = None
 
     def update(self, time):
         self.speed_fireball(time)
@@ -85,6 +85,7 @@ class Fireball():
         if self.direction == "left":
             self.x -= self.speed * 30
         self.pos = (self.x, self.y)
+        self.hitbox = (self.x + 6, self.y + 6, 24, 24)
         self.death(self.x, self.y)
 
     def death(self, x, y):
