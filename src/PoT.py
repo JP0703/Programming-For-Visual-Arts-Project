@@ -212,12 +212,65 @@ class LavaPit():
 class PlayerHitbox():
     """This is the player's hitbox, it is invisible to the player. It checks if it hits a obstacle, and once it does, the player 
     game overs."""
-    def __init__(self):
-        # define position, size, alpha, and shape
-        self.pos
-        self.size
-        self.alpha
-        self.shape
+    def __init__(self, pos):
+        self.x = pos[0]
+        self.y = pos[1]
+        self.size = 30
+        self.alpha = 255
+        self.walking_right = False
+        self.walking_left = False
+        self.walking_up = False
+        self.walking_down = False
+        self.dashing = False
+        self.standing = True
+        self.hit = False
+        self.hitbox = (self.x + 5, self.y + 5, 20, 20)
+        self.time = 0
+
+    def update(self, dt):
+        self.time += dt
+        self.walking()
+        self.reset_pos()
+        self.dash()
+        self._hit()
+   
+    def walking(self, dt):
+        if self.time < 120000:
+            if self.walking_left:
+                self.x -= self.size*.5
+            if self.walking_right:
+                self.x += self.size*.5
+            if self.walking_up:
+                self.y -= self.size*.5
+            if self.walking_down:
+                self.y += self.size*.5
+        if self.time > 120000:
+            if self.walking_left:
+                self.x -= self.size*.8
+            if self.walking_right:
+                self.x += self.size*.8
+            if self.walking_up:
+                self.y -= self.size*.8
+            if self.walking_down:
+                self.y += self.size*.8
+
+    def reset_pos(self):
+        if self.x < 0:
+            self.x = 0
+        if self.x > 770:
+            self.x = 770
+        if self.y < 0:
+            self.y = 0
+        if self.y > 570:
+            self.y = 570
+
+    def dash(self):
+        if self.dashing:
+            pass
+
+    def _hit(self):
+        if self.hit:
+            pass
 
 class Arena():
     def __init__(self, screen_res):
