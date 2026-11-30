@@ -2,14 +2,15 @@ import pygame
 import random
 
 class Spike():
-    def __init__(self, pos = (0,0), direction = ''):
+    def __init__(self, pos = (0,0), direction = '', life = 1800, spawn = 900):
         self.pos = pos
         self.width = 400
         self.height = 75
         self.age = 0
-        self.end = 1800
+        self.end = life
+        self.spawn_now = spawn
         self.dead = False
-        self.spike_hitbox = False
+        self.spawn = False
         self.new_surface = self.surface()
         self.hitbox = None
         self.spike = []
@@ -19,7 +20,7 @@ class Spike():
         self.age += dt
         if self.age > self.end:
             self.dead = True
-        if self.age > 900:
+        if self.age > self.spawn_now:
             self.spike_hitbox = True
         self.update_direction()
 
