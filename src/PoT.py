@@ -184,6 +184,9 @@ class PlayerHitbox():
         self.x = pos[0]
         self.y = pos[1]
         self.size = 30
+        self.lives = 3
+        self.hitbox = (self.x + 2.5, self.y + 2.5, 25, 25)
+        self.speed = 0.5
         self.walking_right = False
         self.walking_left = False
         self.walking_up = False
@@ -191,8 +194,7 @@ class PlayerHitbox():
         self.dashing = False
         self.standing = True
         self.hit = False
-        self.hitbox = (self.x + 2.5, self.y + 2.5, 25, 25)
-        self.speed = 0.5
+        self.dead = False
 
     def update(self, time):
         self.set_speed(time)
@@ -227,11 +229,15 @@ class PlayerHitbox():
 
     def dash(self):
         if self.dashing:
-            pass
+            self.hitbox = (-30, -30, 25, 25)
+        else:
+            self.hitbox = (self.x + 2.5, self.y + 2.5, 25, 25)
 
     def _hit(self):
         if self.hit:
-            pass
+            self.lives -= 1
+        if self.lives == 0:
+            self.dead = True
 
     def draw(self, surface):
         pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
