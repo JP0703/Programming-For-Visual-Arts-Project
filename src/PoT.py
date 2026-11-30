@@ -170,7 +170,10 @@ class LavaPit():
         self.spawn_1 = False
         self.spawn_2 = False
         self.new_surf = self.draw_surface()
-        self.hitbox = (0, 0, 800, 600)
+        self.hitbox_1 = (0, 0, 800, 95)
+        self.hitbox_2 = (0, 0, 95, 600)
+        self.hitbox_3 = (0, 505, 800, 95)
+        self.hitbox_4 = (705, 0, 95, 600)
 
     def update(self, dt):
         self.age += dt
@@ -178,6 +181,13 @@ class LavaPit():
             self.spawn_1 = True
         if self.age > self.time_2:
             self.spawn_2 = True
+        self.update_hitbox()
+
+    def update_hitbox(self):
+        self.hitbox_1 = (0, 0, 800, 195)
+        self.hitbox_2 = (0, 0, 195, 600)
+        self.hitbox_3 = (0, 405, 800, 195)
+        self.hitbox_4 = (605, 0, 195, 600)
 
     def draw_surface(self):
         surf = pygame.Surface((self.width, self.height))
@@ -186,13 +196,19 @@ class LavaPit():
 
     def draw(self, surface):
         self.new_surf.set_alpha(255)
-        self.hitbox = (0,0,800,600)
         if self.spawn_1:
             pygame.draw.rect(surface, self.color, (0,0,800,600), 100)
-            pygame.draw.rect(surface, (0,0,255), (0,0,800,600), 90)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_1)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_2)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_3)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_4)
         if self.spawn_2:
             pygame.draw.rect(surface, self.color, (0,0,800,600), 200)
             pygame.draw.rect(surface, (0,0,255), (0,0,800,600), 190)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_1)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_2)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_3)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_4)
 
 class PlayerHitbox():
     """This is the player's hitbox, it is invisible to the player. It checks if it hits a obstacle, and once it does, the player 
