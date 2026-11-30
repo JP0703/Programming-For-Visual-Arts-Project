@@ -131,7 +131,12 @@ class Crusher():
             self.dead = True
         if self.age > self.spawn:
             self.spawn_now = True
+        self.update_hitbox()
         self.update_killbox()
+
+    def update_hitbox(self):
+        x, y = self.pos
+        self.hitbox = (x + 5, y + 5 , 190, 190)
 
     def update_killbox(self):
         if self.age > (self.spawn + 500):
@@ -143,13 +148,11 @@ class Crusher():
         return surf
 
     def draw(self, surface):
-        x, y = self.pos 
         if self.dead:
             return
         self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spawn_now:
-            self.hitbox = (x + 5, y + 5 , 190, 190)
             pygame.draw.rect(surface, self.color, (x, y, self.size, self.size))
             pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
@@ -167,6 +170,7 @@ class LavaPit():
         self.spawn_1 = False
         self.spawn_2 = False
         self.new_surf = self.draw_surface()
+        self.hitbox = (0, 0, 800, 600)
 
     def update(self, dt):
         self.age += dt
@@ -182,6 +186,7 @@ class LavaPit():
 
     def draw(self, surface):
         self.new_surf.set_alpha(255)
+        self.hitbox = (0,0,800,600)
         if self.spawn_1:
             pygame.draw.rect(surface, self.color, (0,0,800,600), 100)
             pygame.draw.rect(surface, (0,0,255), (0,0,800,600), 90)
