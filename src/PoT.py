@@ -27,10 +27,10 @@ class Spike():
     def update_direction(self):
         x, y = self.pos
         if self.direction == "right":
-            self.hitbox = [(x + 15, y + 35), (x + 380, y + 15), (x + 380, y + 60)]
+            self.hitbox = [(x + 15, y + 35), (x + 400, y + 15), (x + 400, y + 60)]
             self.spike = [(x, y + 35), (x + 400, y + 5), (x + 400, y + 70)]
         if self.direction == "left":
-            self.hitbox = [(x + 15, y + 15), (x + 15, y + 60), (x + 380, y + 35)]
+            self.hitbox = [(x, y + 15), (x, y + 60), (x + 380, y + 35)]
             self.spike = [(x, y + 5), (x, y + 70), (x + 400, y + 35)]
 
     def surface(self):
@@ -82,7 +82,7 @@ class Fireball():
         if self.direction == "left":
             self.x -= self.speed * 30
         self.pos = (self.x, self.y)
-        self.hitbox = (self.x + 6, self.y + 6, 24, 24)
+        self.hitbox = (self.x + 5, self.y + 5, 20, 20)
         self.death(self.x, self.y)
 
     def death(self, x, y):
@@ -97,7 +97,6 @@ class Fireball():
 
     def surface(self):
         surf = pygame.Surface((self.size, self.size))
-        surf.fill((0,0,0))
         return surf
 
     def draw(self, surface):
@@ -150,7 +149,7 @@ class Crusher():
         self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spawn_now:
-            self.hitbox = (x + 5, y + 5 , 195, 195)
+            self.hitbox = (x + 5, y + 5 , 190, 190)
             pygame.draw.rect(surface, self.color, (x, y, self.size, self.size))
             pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
