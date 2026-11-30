@@ -151,8 +151,8 @@ class Crusher():
         surface.blit(self.new_surface, self.pos)
         if self.spawn_now:
             self.hitbox = (x + 5, y + 5 , 195, 195)
-            pygame.draw(surface, (0, 0, 255), self.hitbox, 2)
-            pygame.draw(surface, self.color, (x, y, self.size, self.size))
+            pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
+            pygame.draw.rect(surface, self.color, (x, y, self.size, self.size))
 
 class LavaPit():
     """Spawns after a certain time around the arena, making it smaller. Only a certain amount of area is effected by the lava,
@@ -182,47 +182,59 @@ class Arena():
         self.spawn = None
         self.spikes = []
         self.fireballs = []
+        self.crushers = []
         self.spike_rate = 0
         self.fireball_rate = 0
-        self.spike_chance = None
+        self.crusher_rate = 0
+        self.obstacle_chance = None
         self.fireball_chance = None
 
     def update(self, dt):
         self._update_time(dt)
+        self._update_obstacle_timing()
         self._birth_spikes()
         self._update_spikes(dt)
         self._birth_fireball()
         self._update_fireball()
+        self._birth_crusher()
+        self._update_crusher(dt)
 
     def _update_time(self, dt):
         self.time += dt
 
     def _update_obstacle_timing(self):
-        if self.time < 60000:
-            self.spike_chance = random.randint(0,90)
+        if self.time < 10000:
+            pass
+        if self.time > 10000:
+            self.obstacle_chance = random.randint(0,350)
             self.life = 5000
             self.spawn = 3000
         if self.time > 60000:
-            self.spike_chance = random.randint(0,50)
+            self.obstacle_chance = random.randint(0,250)
             self.life = 4000
             self.spawn = 2000
         if self.time > 120000:
-            self.spike_chance = random.randint(0,30)
+            self.obstacle_chance_chance = random.randint(0,150)
             self.life = 3000
             self.spawn = 1000
         self.spawn_spike()
+        self.spawn_crusher()
 
     def spawn_spike(self):
-        if self.spike_chance == 30:
+        if self.obstacle_chance == 150:
             self.spike_rate = 1
         else:
             self.spike_rate = 0
 
+    def spawn_crusher(self):
+        if self.obstacle_chance == 149:
+            self.crusher_rate = 1
+        else:
+            self.crusher_rate = 0
+
     def _birth_spikes(self):
-        self._update_obstacle_timing()
         for count in range(self.spike_rate):
-            screen_height = self.screen[1]
-            y = random.randrange(0, screen_height, 75)
+            y = random.randrange(0, 525, 75)
             direction = random.choice(["left", "right"])
             if direction == "left":
                 x = 0
@@ -239,7 +251,9 @@ class Arena():
                 del self.spikes[idx]
 
     def what_fireball_chance(self):
-        if self.time < 60000:
+        if self.time < 5000:
+            pass
+        if self.time > 5000:
             self.fireball_chance = random.randint(0,200)
         if self.time > 60000:
             self.fireball_chance = random.randint(0,100)
@@ -281,7 +295,23 @@ class Arena():
             if fireball.dead:
                 del self.fireballs[idx]
 
+    def _birth_crusher(self):
+        for count in range(self.crusher_rate):
+            x = random.randrange(0, 600, 50)
+            y = random.randrange(0, 400, 50)
+            pos = (x, y)
+            crusher = Crusher(pos, self.life, self.spawn)
+            self.crushers.insert(0, crusher)
+
+    def _update_crusher(self, dt):
+        for idx, crusher in enumerate(self.crushers):
+            crusher.update(dt)
+            if crusher.dead:
+                del self.crushers[idx]
+
     def draw(self, surface):
+        for crusher in self.crushers:
+            crusher.draw(surface)
         for spike in self.spikes:
             spike.draw(surface)
         for fireball in self.fireballs:
