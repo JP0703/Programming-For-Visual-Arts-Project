@@ -114,6 +114,8 @@ class Crusher():
     difficulty number"""
     def __init__(self, pos, life, spawn):
         self.pos = pos
+        self.x = self.pos[0]
+        self.y = self.pos[1]
         self.size = 200
         self.color = (150, 75, 0)
         self.age = 0
@@ -135,8 +137,7 @@ class Crusher():
         self.update_killbox()
 
     def update_hitbox(self):
-        x, y = self.pos
-        self.hitbox = (x + 5, y + 5 , 190, 190)
+        self.hitbox = (self.x + 5, self.y + 5 , 190, 190)
 
     def update_killbox(self):
         if self.age > (self.spawn + 500):
@@ -153,22 +154,20 @@ class Crusher():
         self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spawn_now:
-            pygame.draw.rect(surface, self.color, (x, y, self.size, self.size))
+            pygame.draw.rect(surface, self.color, (self.x, self.y, self.size, self.size))
             pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 class LavaPit():
     """Spawns after a certain time around the arena, making it smaller. Only a certain amount of area is effected by the lava,
     so the player can actually play. If the players goes over it, they fall and die."""
-    def __init__(self, screen):
+    def __init__(self, pos, screen, number):
         self.width = screen[0]
         self.height = screen[1]
-        self.pos = (0, 0)
+        self.pos = pos
         self.color = (255, 100, 0)
         self.age = 0
-        self.time_1 = 60000
-        self.time_2 = 120000
-        self.spawn_1 = False
-        self.spawn_2 = False
+        self.time = number
+        self.spawn = False
         self.new_surf = self.draw_surface()
         self.hitbox_1 = (0, 0, 800, 95)
         self.hitbox_2 = (0, 0, 95, 600)
@@ -177,11 +176,9 @@ class LavaPit():
 
     def update(self, dt):
         self.age += dt
-        if self.age > self.time_1:
-            self.spawn_1 = True
-        if self.age > self.time_2:
-            self.spawn_2 = True
-        self.update_hitbox()
+        if self.age > self.time:
+            self.spawn = True
+            self.update_hitbox()
 
     def update_hitbox(self):
         self.hitbox_1 = (0, 0, 800, 195)
@@ -196,13 +193,12 @@ class LavaPit():
 
     def draw(self, surface):
         self.new_surf.set_alpha(255)
-        if self.spawn_1:
-            pygame.draw.rect(surface, self.color, (0,0,800,600), 100)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_1)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_2)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_3)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_4)
-        if self.spawn_2:
+        pygame.draw.rect(surface, self.color, (0,0,800,600), 100)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_1)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_2)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_3)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox_4)
+        if self.spawn:
             pygame.draw.rect(surface, self.color, (0,0,800,600), 200)
             pygame.draw.rect(surface, (0,0,255), (0,0,800,600), 190)
             pygame.draw.rect(surface, (0,0,255), self.hitbox_1)
@@ -231,6 +227,7 @@ class Arena():
         self.spikes = []
         self.fireballs = []
         self.crushers = []
+        self.lava_pit = []
         self.spike_rate = 0
         self.fireball_rate = 0
         self.crusher_rate = 0
@@ -246,6 +243,8 @@ class Arena():
         self._update_fireball()
         self._birth_crusher()
         self._update_crusher(dt)
+        self._update_lava(dt)
+        self._birth_lava()
 
     def _update_time(self, dt):
         self.time += dt
@@ -357,7 +356,20 @@ class Arena():
             if crusher.dead:
                 del self.crushers[idx]
 
+    def _birth_lava(self):
+        if self.time > 60000:
+            pos = (0,0)
+            number = 120000
+            lava = LavaPit(pos, self.screen, number)
+            self.lava_pit.insert(0, lava)
+
+    def _update_lava(self, dt):
+        for idx, lava in enumerate(self.lava_pit):
+            lava.update(dt)
+
     def draw(self, surface):
+        for lava in self.lava_pit:
+            lava.draw(surface)
         for crusher in self.crushers:
             crusher.draw(surface)
         for spike in self.spikes:
