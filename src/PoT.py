@@ -51,12 +51,33 @@ class Spike():
 class Fireball():
     """Spawns from anywhere and moves in a straight line. Speeds up the higher the difficulty number."""
     def __init__(self, pos):
-        # Defines position, size of the fireballs, color, shape, and speed
-        self.pos
-        self.size
-        self.color
-        self.shape
-        self.speed
+        # Defines position, size of the fireballs, color, and speed
+        self.pos = pos
+        self.size = 30
+        self.age = 0
+        self.life = 30
+        self.color = (255, 165, 0)
+        self.dead = False
+        self.surf = self.surface()
+        self.hitbox = (0, 0, self.size*0.8, self.size*0.8)
+
+    def update(self, dt):
+        self.age += dt
+        if self.age > self.life:
+            self.dead = True
+
+    def surface(self):
+        surf = pygame.Surface((self.size, self.size))
+        surf.fill(0,0,0)
+        return surf
+
+    def draw(self, surface):
+        if self.dead:
+            return
+        self.surf.set_alpha(255)
+        surface.blit(self.surf, self.pos)
+        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
+        pygame.draw.rect(surface, self.color, (0, 0, self.size, self.size))
 
 class Crusher():
     """Spawns in a random area, killing the player if landed above them. The area flashes red before coming down, and cannot
