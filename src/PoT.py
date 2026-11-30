@@ -91,11 +91,11 @@ class Fireball():
     def death(self, x, y):
         if x < -28:
             self.dead = True
-        if x > 828:
+        if x > 800:
             self.dead = True
         if y < -28:
             self.dead = True
-        if y > 628:
+        if y > 600:
             self.dead = True
 
     def surface(self):
