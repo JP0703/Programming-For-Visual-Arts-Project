@@ -60,19 +60,18 @@ class Fireball():
         self.surf = self.surface()
         self.direction = direction
         self.speed = None
+        self.time = 0
 
-    def update(self, dt):
-        self.speed_fireball(dt)
+    def update(self, dt, time):
+        self.speed_fireball(dt, time)
         self.update_pos()
 
-    def speed_fireball(self, dt):
-        time = 0
-        time += dt
-        if dt < 60000:
+    def speed_fireball(self, dt, time):
+        if time < 60000:
+            self.speed = 0.05
+        if time > 60000:
             self.speed = 0.1
-        if dt > 60000:
-            self.speed = 0.5
-        if dt > 120000:
+        if time > 120000:
             self.speed = 1
 
     def update_pos(self):
@@ -138,6 +137,7 @@ class Arena():
         self.screen = screen_res
         self.color = (0,0,0)
         self.speed = None
+        self.time = 0
         self.spikes = []
         self.fireballs = []
         self.spike_rate = 0
@@ -146,19 +146,21 @@ class Arena():
         self.fireball_chance = None
 
     def update(self, dt):
-        self._birth_spikes(dt)
+        self._update_time(dt)
+        self._birth_spikes()
         self._update_spikes(dt)
-        self._birth_fireball(dt)
+        self._birth_fireball()
         self._update_fireball(dt)
 
-    def what_spike_chance(self, dt):
-        time = 0
-        time += dt
-        if time < 60000:
+    def _update_time(self, dt):
+        self.time += dt
+
+    def what_spike_chance(self):
+        if self.time < 60000:
             self.spike_chance = random.randint(0,90)
-        if time > 60000:
+        if self.time > 60000:
             self.spike_chance = random.randint(0,50)
-        if time > 120000:
+        if self.time > 120000:
             self.spike_chance = random.randint(0,30)
         self.spawn_spike()
 
@@ -168,8 +170,8 @@ class Arena():
         else:
             self.spike_rate = 0
 
-    def _birth_spikes(self, dt):
-        self.what_spike_chance(dt)
+    def _birth_spikes(self):
+        self.what_spike_chance()
         for count in range(self.spike_rate):
             screen_height = self.screen[1]
             y = random.randrange(0, screen_height, 75)
@@ -188,14 +190,12 @@ class Arena():
             if spike.dead:
                 del self.spikes[idx]
 
-    def what_fireball_chance(self, dt):
-        time = 0
-        time += dt
-        if time < 60000:
+    def what_fireball_chance(self):
+        if self.time < 60000:
             self.fireball_chance = random.randint(0,200)
-        if time > 60000:
+        if self.time > 60000:
             self.fireball_chance = random.randint(0,100)
-        if time > 120000:
+        if self.time > 120000:
             self.fireball_chance = random.randint(0,50)
         self.spawn_fireball()
 
@@ -205,8 +205,8 @@ class Arena():
         else:
             self.fireball_rate = 0
 
-    def _birth_fireball(self, dt):
-        self.what_fireball_chance(dt)
+    def _birth_fireball(self):
+        self.what_fireball_chance()
         for count in range(self.fireball_rate):
             screen_width = self.screen[0]
             screen_height = self.screen[1]
@@ -229,7 +229,7 @@ class Arena():
         
     def _update_fireball(self, dt):
         for idx, fireball in enumerate(self.fireballs):
-            fireball.update(dt)
+            fireball.update(dt, self.time)
             try:
                 if self.fireballs[0].pos[1] > 630:
                     del self.fireballs[len(self.fireballs)]
