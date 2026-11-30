@@ -44,8 +44,8 @@ class Spike():
         self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spawn:
-            pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
             pygame.draw.polygon(surface, (116,116,116), self.spike)
+            pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
 
 class Fireball():
     def __init__(self, pos, direction):
@@ -106,8 +106,8 @@ class Fireball():
             return
         self.surf.set_alpha(255)
         surface.blit(self.surf, self.pos)
-        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
         pygame.draw.rect(surface, (255, 165, 0), (x, y, self.size, self.size))
+        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 class Crusher():
     """Spawns in a random area, killing the player if landed above them. The area flashes red before coming down, and cannot
@@ -151,16 +151,42 @@ class Crusher():
         surface.blit(self.new_surface, self.pos)
         if self.spawn_now:
             self.hitbox = (x + 5, y + 5 , 195, 195)
-            pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
             pygame.draw.rect(surface, self.color, (x, y, self.size, self.size))
+            pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 class LavaPit():
     """Spawns after a certain time around the arena, making it smaller. Only a certain amount of area is effected by the lava,
     so the player can actually play. If the players goes over it, they fall and die."""
-    def __init__(self):
-        # Defines size and color
-        self.size
-        self.color
+    def __init__(self, screen):
+        self.width = screen[0]
+        self.height = screen[1]
+        self.pos = (0, 0)
+        self.color = (255, 100, 0)
+        self.age = 0
+        self.time_1 = 60000
+        self.time_2 = 120000
+        self.spawn_1 = False
+        self.spawn_2 = False
+        self.new_surf = self.draw_surface()
+
+    def update(self, dt):
+        self.age += dt
+        if self.age > self.time_1:
+            self.spawn_1 = True
+        if self.age > self.time_2:
+            self.spawn_2 = True
+
+    def draw_surface(self):
+        surf = pygame.Surface((self.width, self.height))
+        surf.fill((175, 125, 0))
+        return surf
+
+    def draw(self, surface):
+        self.new_surf.set_alpha(255)
+        if self.spawn_1:
+            pygame.draw.rect(surface, self.color, (0,0,800,600), 100)
+        if self.spawn_2:
+            pygame.draw.rect(surface, self.color, (0,0,800,600), 200)
 
 class PlayerHitbox():
     """This is the player's hitbox, it is invisible to the player. It checks if it hits a obstacle, and once it does, the player 
