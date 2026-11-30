@@ -56,28 +56,25 @@ class Fireball():
         self.size = 30
         self.age = 0
         self.life = 30
-        self.color = (255, 165, 0)
         self.dead = False
         self.surf = self.surface()
-        self.hitbox = (0, 0, self.size*0.8, self.size*0.8)
 
     def update(self, dt):
-        self.age += dt
-        if self.age > self.life:
-            self.dead = True
+        
 
     def surface(self):
         surf = pygame.Surface((self.size, self.size))
-        surf.fill(0,0,0)
+        surf.fill((0,0,0))
         return surf
 
     def draw(self, surface):
+        x, y = self.pos
         if self.dead:
             return
         self.surf.set_alpha(255)
         surface.blit(self.surf, self.pos)
-        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
-        pygame.draw.rect(surface, self.color, (0, 0, self.size, self.size))
+        pygame.draw.rect(surface, (0, 0, 255), (x, y, self.size*0.8, self.size*0.8), 2)
+        pygame.draw.rect(surface, (255, 165, 0), (x, y, self.size, self.size))
 
 class Crusher():
     """Spawns in a random area, killing the player if landed above them. The area flashes red before coming down, and cannot
@@ -111,39 +108,44 @@ class PlayerHitbox():
 class Arena():
     """The arena is the background of the game and where the player spawns. They start in the middle, over a lava pit. The edges of the arena turn 
     into lava pits, making the area smaller."""
-    def __init__(self, res_screen):
+    def __init__(self, screen_res):
         # define screen and color
-        self.screen = res_screen
+        self.screen = screen_res
         self.color = (0,0,0)
-        self.time = 0
+        self.speed = None
         self.spikes = []
-        self.birth_rate = 0
+        self.fireballs = []
+        self.spike_rate = 0
+        self.fireball_rate = 0
         self.spike_chance = None
+        self.fireball_chance = None
 
     def update(self, dt):
         self._birth_spikes(dt)
-        self.update_spikes(dt)
+        self._update_spikes(dt)
+        self._birth_fireball(dt)
+        self._update_fireball(dt)
 
-    def what_spawn_chance(self, dt):
-        self.time += dt
-        if self.time < 60000:
-            self.spike_chance = random.randint(0,80)
-        if self.time > 60000:
+    def what_spike_chance(self, dt):
+        time = 0
+        time += dt
+        if time < 60000:
+            self.spike_chance = random.randint(0,90)
+        if time > 60000:
             self.spike_chance = random.randint(0,50)
-        if self.time > 120000:
+        if time > 120000:
             self.spike_chance = random.randint(0,30)
+        self.spawn_spike()
 
     def spawn_spike(self):
         if self.spike_chance == 30:
-            self.birth_rate = 1
+            self.spike_rate = 1
         else:
-            self.birth_rate = 0
+            self.spike_rate = 0
 
     def _birth_spikes(self, dt):
-        self.what_spawn_chance(dt)
-        self.spawn_spike()
-        print(self.spike_chance)
-        for count in range(self.birth_rate):
+        self.what_spike_chance(dt)
+        for count in range(self.spike_rate):
             screen_height = self.screen[1]
             y = random.randrange(0, screen_height, 75)
             direction = random.choice(["left", "right"])
@@ -155,7 +157,7 @@ class Arena():
             spike = Spike(pos, direction)
             self.spikes.insert(0, spike)
 
-    def update_spikes(self, dt):
+    def _update_spikes(self, dt):
         for idx, spike in enumerate(self.spikes):
             spike.update(dt)
             if spike.dead:
