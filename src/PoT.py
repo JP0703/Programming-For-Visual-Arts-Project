@@ -51,25 +51,16 @@ class Spike():
 
 
 class Fireball():
-    def __init__(self, pos, direction):
+    def __init__(self, pos, direction, speed):
         self.x, self.y = pos
         self.size = 30
         self.dead = False
         self.direction = direction
-        self.speed = None
+        self.speed = speed
         self.hitbox = None
 
-    def update(self, time):
-        self.speed_fireball(time)
+    def update(self):
         self.update_pos()
-
-    def speed_fireball(self, time):
-        if time < 60000:
-            self.speed = 0.05
-        if time > 60000:
-            self.speed = 0.1
-        if time > 120000:
-            self.speed = 1
 
     def update_pos(self):
         if self.direction == "down":
@@ -167,41 +158,44 @@ class LavaPit():
 
 
 class PlayerHitbox():
-    def __init__(self, pos):
+    def __init__(self, pos, key_input):
         self.x, self.y = pos
         self.size = 30
         self.lives = 3
+        self.age = 0
         self.hitbox = (self.x+2.5,self.y+2.5,25,25)
-        self.speed = 0.5
-        self.walking_right = False
-        self.walking_left = False
-        self.walking_up = False
-        self.walking_down = False
+        self.inputs = key_input
         self.dashing = False
         self.standing = True
         self.hit = False
         self.dead = False
+        self.dx = None
+        self.dy = None
 
-    def update(self, time):
-        self.set_speed(time)
+    def update(self, dt):
+        self.movement
         self.walking()
         self.reset_pos()
         self.dash()
         self._hit()
+        print(self.inputs)
 
-    def set_speed(self, time):
-        if time > 120000:
-            self.speed = 0.8
-   
     def walking(self):
-        if self.walking_left:
-            self.x -= self.size*self.speed
-        if self.walking_right:
-            self.x += self.size*self.speed
-        if self.walking_up:
-            self.y -= self.size*self.speed
-        if self.walking_down:
-            self.y += self.size*self.speed
+        self.movement()
+        self.x += self.dx
+        self.y += self.dy
+   
+    def movement(self):
+        self.dx = 0
+        self.dy = 0
+        if 'l' in self.inputs:
+            self.dx = -15
+        if 'r' in self.inputs:
+            self.dx = 15
+        if 'u' in self.inputs:
+            self.dy = -15
+        if 'd' in self.inputs:
+            self.dy = 15
 
     def reset_pos(self):
         if self.x < 0:
@@ -235,7 +229,7 @@ class Arena():
     def __init__(self, screen_res):
         self.screen = screen_res
         self.color = (0,0,0)
-        self.speed = None
+        self.fireball_speed = None
         self.time = 0
         self.life = 5000
         self.spawn = 3000
@@ -248,6 +242,7 @@ class Arena():
         self.spike_rate = 0
         self.fireball_rate = 0
         self.crusher_rate = 0
+        self.player_spawn = 1
         self.obstacle_chance = None
         self.fireball_chance = None
         self.diff = None
@@ -264,7 +259,7 @@ class Arena():
         self._update_lava()
         self._birth_lava()
         self._spawn_player()
-        self._update_player()
+        self._update_player(dt)
 
     def _update_difficulty(self, dt):
         self.time += dt
@@ -279,16 +274,19 @@ class Arena():
         if self.diff == 'e':
             self.obstacle_chance = random.randint(0,350)
             self.fireball_chance = random.randint(0,200)
+            self.fireball_speed =  0.05
         if self.diff == 'n':
             self.obstacle_chance = random.randint(0,250)
             self.fireball_chance = random.randint(0,100)
             self.life = 4000
             self.spawn = 2000
+            self.fireball_speed = 0.1
         if self.diff == 'h':
             self.obstacle_chance_chance = random.randint(0,150)
             self.fireball_chance = random.randint(0,50)
             self.life = 3000
             self.spawn = 1000
+            self.fireball_speed = 0.5
         self.spawn_spike()
         self.spawn_crusher()
         self.spawn_fireball()
@@ -347,12 +345,12 @@ class Arena():
                 x = 830
                 y = random.randrange(0, screen_height, 30)
             pos = (x,y)
-            fireball = Fireball(pos, direction)
+            fireball = Fireball(pos, direction, self.fireball_speed)
             self.fireballs.insert(0, fireball)
         
     def _update_fireball(self):
         for idx, fireball in enumerate(self.fireballs):
-            fireball.update(self.time)
+            fireball.update()
             if fireball.dead:
                 del self.fireballs[idx]
 
@@ -382,13 +380,18 @@ class Arena():
             lava.update(self.diff)
 
     def _spawn_player(self):
-        pos = (370, 270)
-        player = PlayerHitbox(pos)
-        self.player_sprite.insert(0, player, self.key_input)
+        for count in range(self.player_spawn):
+            pos = (370, 270)
+            player = PlayerHitbox(pos,self.key_input)
+            self.player_sprite.insert(0, player)
+            if player in self.player_sprite:
+                self.player_spawn = 0 
 
-    def _update_player(self):
+    def _update_player(self, dt):
         for idx, player in enumerate(self.player_sprite):
-            player.update(self.time)
+            player.update(dt)
+            if player.dead:
+                del self.player_sprite[idx]
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
@@ -412,7 +415,7 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
     key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
-               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash', pygame.K_q: 'quit'}
+               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash'}
     arena = Arena(resolution)
     running = True
     while running:
@@ -420,9 +423,10 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.KEYDOWN:
-                key_input = key_map.get(event.key)
-                if key_input == 'quit':
+                if event.key == pygame.K_q:
+                    pygame.time.delay(2000)
                     running = False
+                key_input = key_map.get(event.key)
                 if key_input in arena.key_input:
                     arena.key_input.remove(key_input)
                 if key_map:
