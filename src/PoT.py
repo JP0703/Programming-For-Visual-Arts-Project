@@ -146,9 +146,8 @@ class LavaPit():
         self.hitbox_4 = (705,0,95,600)
         self.line = 50
 
-    def update(self, time):
-        self.age = time
-        if self.age > self.time:
+    def update(self, diff):
+        if self.diff == 'h':
             self.spawn = True
             self.line = 100
             self.update_hitbox()
@@ -238,22 +237,23 @@ class Arena():
         self.color = (0,0,0)
         self.speed = None
         self.time = 0
-        self.life = None
-        self.spawn = None
+        self.life = 5000
+        self.spawn = 3000
         self.spikes = []
         self.fireballs = []
         self.crushers = []
         self.lava_pit = []
         self.player_sprite = []
-        self.input = []
+        self.key_input = []
         self.spike_rate = 0
         self.fireball_rate = 0
         self.crusher_rate = 0
         self.obstacle_chance = None
         self.fireball_chance = None
+        self.diff = None
 
     def update(self, dt):
-        self.time += dt
+        self._update_difficulty(dt)
         self._update_obstacle_timing()
         self._birth_spikes()
         self._update_spikes(dt)
@@ -266,21 +266,32 @@ class Arena():
         self._spawn_player()
         self._update_player()
 
-    def _update_obstacle_timing(self):
-        if self.time > 10000:
-            self.obstacle_chance = random.randint(0,350)
-            self.life = 5000
-            self.spawn = 3000
+    def _update_difficulty(self, dt):
+        self.time += dt
+        if self.time > 5000:
+            self.diff = 'e'
         if self.time > 60000:
+            self.diff = 'n'
+        if self.time > 120000:
+            self.diff = 'h'
+
+    def _update_obstacle_timing(self):
+        if self.diff == 'e':
+            self.obstacle_chance = random.randint(0,350)
+            self.fireball_chance = random.randint(0,200)
+        if self.diff == 'n':
             self.obstacle_chance = random.randint(0,250)
+            self.fireball_chance = random.randint(0,100)
             self.life = 4000
             self.spawn = 2000
-        if self.time > 120000:
+        if self.diff == 'h':
             self.obstacle_chance_chance = random.randint(0,150)
+            self.fireball_chance = random.randint(0,50)
             self.life = 3000
             self.spawn = 1000
         self.spawn_spike()
         self.spawn_crusher()
+        self.spawn_fireball()
 
     def spawn_spike(self):
         if self.obstacle_chance == 150:
@@ -312,15 +323,6 @@ class Arena():
             if spike.dead:
                 del self.spikes[idx]
 
-    def what_fireball_chance(self):
-        if self.time > 5000:
-            self.fireball_chance = random.randint(0,200)
-        if self.time > 60000:
-            self.fireball_chance = random.randint(0,100)
-        if self.time > 120000:
-            self.fireball_chance = random.randint(0,50)
-        self.spawn_fireball()
-
     def spawn_fireball(self):
         if self.fireball_chance == 50:
             self.fireball_rate = 1
@@ -328,7 +330,6 @@ class Arena():
             self.fireball_rate = 0
 
     def _birth_fireball(self):
-        self.what_fireball_chance()
         for count in range(self.fireball_rate):
             screen_width = self.screen[0]
             screen_height = self.screen[1]
@@ -370,7 +371,7 @@ class Arena():
                 del self.crushers[idx]
 
     def _birth_lava(self):
-        if self.time > 60000:
+        if self.diff == 'n':
             pos = (0,0)
             number = 120000
             lava = LavaPit(pos, self.screen, number)
@@ -378,12 +379,12 @@ class Arena():
 
     def _update_lava(self):
         for idx, lava in enumerate(self.lava_pit):
-            lava.update(self.time)
+            lava.update(self.diff)
 
     def _spawn_player(self):
         pos = (370, 270)
         player = PlayerHitbox(pos)
-        self.player_sprite.insert(0, player)
+        self.player_sprite.insert(0, player, self.key_input)
 
     def _update_player(self):
         for idx, player in enumerate(self.player_sprite):
@@ -410,14 +411,26 @@ def main():
     pygame.display.set_caption("Pit of Trials Game")
     clock = pygame.time.Clock()
     dt = 0
-    key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_Right: 'r', pygame.K_w: 'u', pygame.K_UP:  'u', 
-               pygame.K_s: 'd', pygame.K_Down: 'd', pygame.K_SPACE: 'dash', pygame.K_q: 'quit'}
+    key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
+               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash', pygame.K_q: 'quit'}
     arena = Arena(resolution)
     running = True
     while running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            if event.type == pygame.KEYDOWN:
+                key_input = key_map.get(event.key)
+                if key_input == 'quit':
+                    running = False
+                if key_input in arena.key_input:
+                    arena.key_input.remove(key_input)
+                if key_map:
+                    arena.key_input.append(key_input)
+            if event.type == pygame.KEYUP:
+                release_key = key_map.get(event.key)
+                if release_key in arena.key_input:
+                    arena.key_input.remove(release_key)
         black = pygame.Color(0,0,0)
         screen.fill(black)
         arena.update(dt)
