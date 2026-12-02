@@ -245,6 +245,7 @@ class Arena():
         self.crushers = []
         self.lava_pit = []
         self.player_sprite = []
+        self.input = []
         self.spike_rate = 0
         self.fireball_rate = 0
         self.crusher_rate = 0
@@ -252,7 +253,7 @@ class Arena():
         self.fireball_chance = None
 
     def update(self, dt):
-        self._update_time(dt)
+        self.time += dt
         self._update_obstacle_timing()
         self._birth_spikes()
         self._update_spikes(dt)
@@ -264,9 +265,6 @@ class Arena():
         self._birth_lava()
         self._spawn_player()
         self._update_player()
-
-    def _update_time(self, dt):
-        self.time += dt
 
     def _update_obstacle_timing(self):
         if self.time > 10000:
@@ -412,7 +410,8 @@ def main():
     pygame.display.set_caption("Pit of Trials Game")
     clock = pygame.time.Clock()
     dt = 0
-    extra_time = 0
+    key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_Right: 'r', pygame.K_w: 'u', pygame.K_UP:  'u', 
+               pygame.K_s: 'd', pygame.K_Down: 'd', pygame.K_SPACE: 'dash', pygame.K_q: 'quit'}
     arena = Arena(resolution)
     running = True
     while running:
