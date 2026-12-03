@@ -177,42 +177,11 @@ class PlayerHitbox():
         self.dy = None
 
     def update(self, dt):
+        self.dash(dt)
         self.movement()
         self.walking()
         self.reset_pos()
-        self.dash(dt)
         self._hit()
-
-    def walking(self):
-        self.x += self.dx
-        self.y += self.dy
-        if self.dashing:
-            self.x += self.dx*2
-            self.y += self.dy*2
-        self.hitbox = (self.x+3,self.y+3,24,24)
-        self.indicator = (self.x+8, self.y+8, 14, 14)
-   
-    def movement(self):
-        self.dx = 0
-        self.dy = 0
-        if 'l' in self.inputs:
-            self.dx = -10
-        if 'r' in self.inputs:
-            self.dx = 10
-        if 'u' in self.inputs:
-            self.dy = -10
-        if 'd' in self.inputs:
-            self.dy = 10
-
-    def reset_pos(self):
-        if self.x < 0:
-            self.x = 0
-        if self.x > 770:
-            self.x = 770
-        if self.y < 0:
-            self.y = 0
-        if self.y > 570:
-            self.y = 570
 
     def dash(self, dt):
         if self.delayed:
@@ -238,6 +207,40 @@ class PlayerHitbox():
             self.delayed = True
             self.age = 0
             self.speed = .5
+
+    def walking(self):
+        self.x += self.dx
+        self.y += self.dy
+        self.hitbox = (self.x+3,self.y+3,24,24)
+        self.indicator = (self.x+8, self.y+8, 14, 14)
+   
+    def movement(self):
+        self.dx = 0
+        self.dy = 0
+        if 'l' in self.inputs:
+            self.dx = -10
+        if 'r' in self.inputs:
+            self.dx = 10
+        if 'u' in self.inputs:
+            self.dy = -10
+        if 'd' in self.inputs:
+            self.dy = 10
+        if 'crawl' in self.inputs:
+            self.dx *= 0.5
+            self.dy *= 0.5
+        if self.dashing:
+            self.dx *= 2
+            self.dy *= 2
+
+    def reset_pos(self):
+        if self.x < 0:
+            self.x = 0
+        if self.x > 770:
+            self.x = 770
+        if self.y < 0:
+            self.y = 0
+        if self.y > 570:
+            self.y = 570
 
     def is_delay(self, dt):
         self.delay += dt
