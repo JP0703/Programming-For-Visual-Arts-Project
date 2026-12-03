@@ -1,5 +1,6 @@
 import pygame
 import random
+import math
 
 class Spike():
     def __init__(self, pos, direction, life, spawn):
@@ -171,16 +172,21 @@ class PlayerHitbox():
         self.lives = 3
         self.age = 0
         self.delay = 0
+        self.alpha = 255
+        self.fade_in = 0
+        self.i_frames = 0
+        self.indicator_a = 0
         self.hitbox = (self.x+3,self.y+3,24,24)
         self.rect = pygame.Rect(self.hitbox)
-        self.indicator = None
-        self.indicator_color = (0,255,0)
+        self.indicator = self._indicator()
+        self.surf = self._surf()
         self.inputs = key_input
         self.dashing = False
         self.standing = True
         self.hit = False
         self.dead = False
         self.delayed = False
+        self.damage = False
         self.dx = None
         self.dy = None
 
@@ -189,13 +195,29 @@ class PlayerHitbox():
         self.walking()
         self.reset_pos()
         self.dash(dt)
-        self._hit()
+        self._hit(dt)
+        self._alpha(dt)
         self.rect = pygame.Rect(self.hitbox)
+
+    def _alpha(self, dt):
+        if self.damage:
+            self.fade += dt
+            if self.delayed:
+                self.indicator_a = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
+            if not self.delayed:
+                self.indicator_a = 0
+            self.alpha = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
+        else:
+            self.fade = 0
+            self.alpha = 255
 
     def dash(self, dt):
         if self.delayed:
+            if not self.damage:
+                self.indicator_a = 255
             self.is_delay(dt)
         if not self.delayed:
+            self.indicator_a = 0
             self.readd_input()
             self.is_space()
             if self.dashing:
@@ -221,7 +243,6 @@ class PlayerHitbox():
         self.x += self.dx
         self.y += self.dy
         self.hitbox = (self.x+3,self.y+3,24,24)
-        self.indicator = (self.x+8, self.y+8, 14, 14)
    
     def movement(self):
         self.dx = 0
@@ -254,27 +275,52 @@ class PlayerHitbox():
     def is_delay(self, dt):
         self.delay += dt
         self.dashing = False
-        self.indicator_color = (255, 0, 0)
         self.hitbox = (self.x+2.5,self.y+2.5,25,25)
         for input in self.inputs:
             if input == 'space':
                 del self.inputs[input]
         if self.delay > 15000:
-            self.indicator_color = (0,255,0)
             self.delayed = False
             self.delay = 0
 
-    def _hit(self):
+    def _hit(self, dt):
         if self.hit:
             self.lives -= 1
+            self.damage = True
+        if self.damage:
+            self._i_frames(dt)
+        self._death()
+
+    def _i_frames(self, dt):
+        self.i_frames += dt
+        self.hit = False
+        self.hitbox = (-30,-30,25,25)
+        if self.i_frames > 3000:
+            self.damage = False
+            self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+            self.i_frames = 0
+
+    def _indicator(self):
+        indicator_surf = pygame.Surface((10, 10))
+        indicator_surf.fill((255,0,0))
+        return indicator_surf
+
+    def _surf(self):
+        new_surf = pygame.Surface((self.size, self.size))
+        new_surf.fill((0,255,0))
+        return new_surf
+    
+    def _death(self):
         if self.lives == 0:
             self.dead = True
 
     def draw(self, surface):
         if self.dead:
             return
-        pygame.draw.rect(surface, (0,255,0), (self.x, self.y, self.size, self.size))
-        pygame.draw.rect(surface, self.indicator_color, self.indicator)
+        self.surf.set_alpha(self.alpha)
+        self.indicator.set_alpha(self.indicator_a)
+        surface.blit(self.surf, (self.x, self.y))
+        surface.blit(self.indicator, (self.x + 10, self.y + 10))
         pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
 
 
