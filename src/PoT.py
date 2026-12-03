@@ -12,7 +12,7 @@ class Spike():
         self.dead = False
         self.spawn = False
         self.new_surface = self.surface()
-        self.hitbox = (800,0,0,0)
+        self.hitbox = self.hitbox = (self.pos[0] + 10, self.pos[1]+ 20, 380, 35)
         self.rect = pygame.Rect(self.hitbox)
         self.spike = []
         self.direction = direction
@@ -46,8 +46,6 @@ class Spike():
             self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spawn:
-            self.hitbox = (self.pos[0] + 10, self.pos[1]+ 20, 380, 35)
-            self.rect = pygame.Rect(self.hitbox)
             pygame.draw.polygon(surface, (116,116,116), self.spike)
             pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
 
@@ -186,7 +184,7 @@ class PlayerHitbox():
         self.hit = False
         self.dead = False
         self.delayed = False
-        self.damage = False
+        self.invin = False
         self.dx = None
         self.dy = None
 
@@ -200,20 +198,23 @@ class PlayerHitbox():
         self.rect = pygame.Rect(self.hitbox)
 
     def _alpha(self, dt):
-        if self.damage:
-            self.fade += dt
-            if self.delayed:
-                self.indicator_a = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
-            if not self.delayed:
-                self.indicator_a = 0
-            self.alpha = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
-        else:
-            self.fade = 0
-            self.alpha = 255
+        if not self.dashing:
+            if self.invin:
+                self.fade += dt
+                if self.delayed:
+                    self.indicator_a = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
+                if not self.delayed:
+                    self.indicator_a = 0
+                self.alpha = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
+            else:
+                self.fade = 0
+                self.alpha = 255
+        if self.dashing:
+            pass
 
     def dash(self, dt):
         if self.delayed:
-            if not self.damage:
+            if not self.invin:
                 self.indicator_a = 255
             self.is_delay(dt)
         if not self.delayed:
@@ -221,13 +222,7 @@ class PlayerHitbox():
             self.readd_input()
             self.is_space()
             if self.dashing:
-                self.hitbox = (-30,-30,25,25)
                 self.age += dt
-
-    def readd_input(self):
-        for input in self.inputs:
-            if input == 'space':
-                self.inputs.append('space')
 
     def is_space(self):
         if 'dash' in self.inputs:
@@ -238,6 +233,11 @@ class PlayerHitbox():
             self.delayed = True
             self.age = 0
             self.speed = .5
+
+    def readd_input(self):
+        for input in self.inputs:
+            if input == 'space':
+                self.inputs.append('space')
 
     def walking(self):
         self.x += self.dx
@@ -286,18 +286,16 @@ class PlayerHitbox():
     def _hit(self, dt):
         if self.hit:
             self.lives -= 1
-            self.damage = True
-        if self.damage:
+            self.invin = True
+        if self.invin:
             self._i_frames(dt)
         self._death()
 
     def _i_frames(self, dt):
         self.i_frames += dt
         self.hit = False
-        self.hitbox = (-30,-30,25,25)
         if self.i_frames > 3000:
-            self.damage = False
-            self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+            self.invin = False
             self.i_frames = 0
 
     def _indicator(self):
@@ -493,10 +491,12 @@ class Arena():
 
     def _check_hitbox(self):
         for idx, player in enumerate(self.player_sprite):
-            for idx, spike in enumerate(self.spikes):
-                if player.rect.colliderect(spike.rect):
-                    del self.spikes[idx]
-                    print('hit!')
+            if not player.invin:
+                for idx, spike in enumerate(self.spikes):
+                    if spike.spawn:
+                        if player.rect.colliderect(spike.rect):
+                            del self.spikes[idx]
+                            player.hit = True
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
