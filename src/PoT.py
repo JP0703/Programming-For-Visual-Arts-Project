@@ -165,6 +165,8 @@ class PlayerHitbox():
         self.age = 0
         self.delay = 0
         self.hitbox = None
+        self.indicator = None
+        self.indicator_color = (0,255,0)
         self.inputs = key_input
         self.dashing = False
         self.standing = True
@@ -187,7 +189,8 @@ class PlayerHitbox():
         if self.dashing:
             self.x += self.dx*2
             self.y += self.dy*2
-        self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+        self.hitbox = (self.x+3,self.y+3,24,24)
+        self.indicator = (self.x+8, self.y+8, 14, 14)
    
     def movement(self):
         self.dx = 0
@@ -213,18 +216,18 @@ class PlayerHitbox():
 
     def dash(self, dt):
         if self.delayed:
-            self.delay += dt
-            self.dashing = False
-            self.hitbox = (self.x+2.5,self.y+2.5,25,25)
-            self.is_delay()
+            self.is_delay(dt)
         if not self.delayed:
-            for input in self.inputs:
-                if input == 'space':
-                    self.inputs.append('space')
+            self.readd_input()
             self.is_space()
             if self.dashing:
                 self.hitbox = (-30,-30,25,25)
                 self.age += dt
+
+    def readd_input(self):
+        for input in self.inputs:
+            if input == 'space':
+                self.inputs.append('space')
 
     def is_space(self):
         if 'dash' in self.inputs:
@@ -236,14 +239,18 @@ class PlayerHitbox():
             self.age = 0
             self.speed = .5
 
-    def is_delay(self):
+    def is_delay(self, dt):
+        self.delay += dt
+        self.dashing = False
+        self.indicator_color = (255, 0, 0)
+        self.hitbox = (self.x+2.5,self.y+2.5,25,25)
         for input in self.inputs:
             if input == 'space':
                 del self.inputs[input]
-        if self.delay > 5000:
+        if self.delay > 15000:
+            self.indicator_color = (0,255,0)
             self.delayed = False
             self.delay = 0
-        print(self.delay)
 
     def _hit(self):
         if self.hit:
@@ -255,7 +262,7 @@ class PlayerHitbox():
         if self.dead:
             return
         pygame.draw.rect(surface, (0,255,0), (self.x, self.y, self.size, self.size))
-        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
+        pygame.draw.rect(surface, self.indicator_color, self.indicator)
 
 
 class Arena():
@@ -446,7 +453,8 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
     key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
-               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash'}
+               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash', pygame.K_RSHIFT: 'crawl',
+               pygame.K_LSHIFT: 'crawl'}
     arena = Arena(resolution)
     running = True
     while running:
