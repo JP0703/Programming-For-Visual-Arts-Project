@@ -106,7 +106,6 @@ class Crusher():
         if self.age > self.spawn:
             self.spawn_now = True
         self.update_hitbox()
-        self.update_killbox()
 
     def update_hitbox(self):
         self.hitbox = (self.x+5,self.y+5,190,190)
@@ -162,6 +161,7 @@ class LavaPit():
 class PlayerHitbox():
     def __init__(self, pos, key_input):
         self.x, self.y = pos
+        self.color = (0,255,0)
         self.size = 30
         self.lives = 3
         self.age = 0
@@ -170,10 +170,12 @@ class PlayerHitbox():
         self.fade_in = 0
         self.i_frames = 0
         self.indicator_a = 0
+        self.dx = 0
+        self.dy = 0
         self.hitbox = (self.x+3,self.y+3,24,24)
         self.rect = pygame.Rect(self.hitbox)
         self.indicator = self._indicator()
-        self.surf = self._surf()
+        self.surf = None
         self.inputs = key_input
         self.dashing = False
         self.standing = True
@@ -181,8 +183,6 @@ class PlayerHitbox():
         self.dead = False
         self.delayed = False
         self.invin = False
-        self.dx = None
-        self.dy = None
 
     def update(self, dt):
         self.movement()
@@ -192,6 +192,7 @@ class PlayerHitbox():
         self._hit(dt)
         self._alpha(dt)
         self.rect = pygame.Rect(self.hitbox)
+        self.surf = self._surf()
 
     def _alpha(self, dt):
         if not self.dashing:
@@ -294,6 +295,12 @@ class PlayerHitbox():
             self.invin = False
             self.i_frames = 0
 
+    def _change_color(self):
+        if self.dashing:
+            self.color = (0,255,255)
+        if not self.dashing:
+            self.color = (0,255,0)
+
     def _indicator(self):
         indicator_surf = pygame.Surface((10, 10))
         indicator_surf.fill((255,0,0))
@@ -301,7 +308,8 @@ class PlayerHitbox():
 
     def _surf(self):
         new_surf = pygame.Surface((self.size, self.size))
-        new_surf.fill((0,255,0))
+        self._change_color()
+        new_surf.fill(self.color)
         return new_surf
     
     def _death(self):
@@ -489,6 +497,7 @@ class Arena():
         for idx, player in enumerate(self.player_sprite):
             if not player.invin:
                 self._check_spikes(player)
+                self._check_fireball(player)
 
     def _check_spikes(self, player):
         for idx, spike in enumerate(self.spikes):
@@ -496,7 +505,12 @@ class Arena():
                 if player.rect.colliderect(spike.rect):
                     del self.spikes[idx]
                     player.hit = True
-                
+
+    def _check_fireball(self, player):
+        for idx, fireball in enumerate(self.fireballs):
+            if player.rect.colliderect(fireball.rect):
+                del self.fireballs[idx]
+                player.hit = True
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
