@@ -499,6 +499,7 @@ class Arena():
             if not player.invin:
                 self._check_spikes(player)
                 self._check_fireball(player)
+                self._check_crushers(player)
 
     def _check_spikes(self, player):
         for idx, spike in enumerate(self.spikes):
@@ -512,6 +513,12 @@ class Arena():
             if player.rect.colliderect(fireball.rect):
                 del self.fireballs[idx]
                 player.hit = True
+
+    def _check_crushers(self, player):
+        for idx, crusher in enumerate(self.crushers):
+            if crusher.spawn_now:
+                if player.rect.colliderect(crusher.rect):
+                    player.hit = True
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
