@@ -12,8 +12,8 @@ class Spike():
         self.dead = False
         self.spawn = False
         self.new_surface = self.surface()
-        self.hitbox = self.hitbox = (self.pos[0] + 10, self.pos[1]+ 20, 380, 35)
-        self.rect = pygame.Rect(self.hitbox)
+        self.hitbox_1 = None
+        self.hitbox_2 = None
         self.spike = []
         self.direction = direction
 
@@ -29,8 +29,12 @@ class Spike():
         x, y = self.pos
         if self.direction == "right":
             self.spike = [(x, y + 35), (x + 400, y + 5), (x + 400, y + 70)]
+            self.hitbox_1 = (self.pos[0] + 210, self.pos[1]+ 15, 190, 45)
+            self.hitbox_2 = (self.pos[0] + 10, self.pos[1]+25, 200, 25)
         if self.direction == "left":
             self.spike = [(x, y + 5), (x, y + 70), (x + 400, y + 35)]
+            self.hitbox_1 = (self.pos[0], self.pos[1]+ 15, 190, 45)
+            self.hitbox_2 = (self.pos[0] + 190, self.pos[1]+25, 190, 25)
 
     def surface(self):
         surf = pygame.Surface((self.size[0], self.size[1]))
@@ -47,7 +51,8 @@ class Spike():
         surface.blit(self.new_surface, self.pos)
         if self.spawn:
             pygame.draw.polygon(surface, (116,116,116), self.spike)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_1, 2)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox_2, 2)
 
 
 class Fireball():
@@ -58,7 +63,6 @@ class Fireball():
         self.direction = direction
         self.speed = speed
         self.hitbox = (self.x + 5, self.y + 5, 20, 20)
-        self.rect = pygame.Rect(self.hitbox)
 
     def update(self):
         self.update_pos()
@@ -73,7 +77,6 @@ class Fireball():
         if self.direction == "left":
             self.x -= self.speed * 30
         self.hitbox = (self.x + 5, self.y + 5, 20, 20)
-        self.rect = pygame.Rect(self.hitbox)
         self.death(self.x, self.y)
 
     def death(self, x, y):
@@ -84,7 +87,6 @@ class Fireball():
         if self.dead:
             return
         pygame.draw.rect(surface, (255, 165, 0), (self.x, self.y, self.size, self.size))
-        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 
 class Crusher():
@@ -127,10 +129,6 @@ class LavaPit():
         self.hitbox_2 = (0,0,55,600)
         self.hitbox_3 = (0,545,800,55)
         self.hitbox_4 = (745,0,55,600)
-        self.rect_1 = pygame.Rect(self.hitbox_1)
-        self.rect_2 = pygame.Rect(self.hitbox_2)
-        self.rect_3 = pygame.Rect(self.hitbox_3)
-        self.rect_4 = pygame.Rect(self.hitbox_4)
         self.line = 50
 
     def update(self, diff):
@@ -144,10 +142,6 @@ class LavaPit():
         self.hitbox_2 = (0, 0, 95, 600)
         self.hitbox_3 = (0, 505, 800, 95)
         self.hitbox_4 = (705, 0, 95, 600)
-        self.rect_1 = pygame.Rect(self.hitbox_1)
-        self.rect_2 = pygame.Rect(self.hitbox_2)
-        self.rect_3 = pygame.Rect(self.hitbox_3)
-        self.rect_4 = pygame.Rect(self.hitbox_4)
 
     def draw(self, surface):
         pygame.draw.rect(surface, self.color, (0,0,800,600), self.line)
@@ -168,7 +162,6 @@ class PlayerHitbox():
         self.dx = 0
         self.dy = 0
         self.hitbox = (self.x+3,self.y+3,24,24)
-        self.rect = pygame.Rect(self.hitbox)
         self.indicator = self._indicator()
         self.surf = None
         self.inputs = key_input
@@ -186,7 +179,6 @@ class PlayerHitbox():
         self.dash(dt)
         self._hit(dt)
         self._alpha(dt)
-        self.rect = pygame.Rect(self.hitbox)
         self.surf = self._surf()
 
     def _alpha(self, dt):
@@ -492,35 +484,43 @@ class Arena():
     def _check_hitbox(self):
         for idx, player in enumerate(self.player_sprite):
             if not player.invin:
-                self._check_spikes(player)
-                self._check_fireball(player)
-                self._check_crushers(player)
-                self._check_lava(player)
+                p_rect = pygame.Rect(player.hitbox)
+                self._check_spikes(player,p_rect)
+                self._check_fireball(player,p_rect)
+                self._check_crushers(player,p_rect)
+                self._check_lava(player,p_rect)
 
-    def _check_spikes(self, player):
+    def _check_spikes(self, player, p_rect):
         for idx, spike in enumerate(self.spikes):
             if spike.spawn:
-                if player.rect.colliderect(spike.rect):
+                rect_1 = pygame.Rect(spike.hitbox_1)
+                rect_2 = pygame.Rect(spike.hitbox_2)
+                if p_rect.colliderect(rect_1) or p_rect.colliderect(rect_2):
                     del self.spikes[idx]
                     player.hit = True
 
-    def _check_fireball(self, player):
+    def _check_fireball(self, player, p_rect):
         for idx, fireball in enumerate(self.fireballs):
-            if player.rect.colliderect(fireball.rect):
+            rect = pygame.Rect(fireball.hitbox)
+            if p_rect.colliderect(rect):
                 del self.fireballs[idx]
                 player.hit = True
 
-    def _check_crushers(self, player):
+    def _check_crushers(self, player, p_rect):
         for idx, crusher in enumerate(self.crushers):
             if crusher.spawn_now:
-                if player.rect.colliderect(crusher.rect):
+                if p_rect.colliderect(crusher.rect):
                     player.hit = True
 
-    def _check_lava(self, player):
+    def _check_lava(self, player, p_rect):
         if self.diff == 'n' or self.diff == 'h':
             for idx, lava in enumerate(self.lava_pit):
-                if (player.rect.colliderect(lava.rect_1) or player.rect.colliderect(lava.rect_2) or 
-                    player.rect.colliderect(lava.rect_3) or player.rect.colliderect(lava.rect_4)):
+                rect_1 = pygame.Rect(lava.hitbox_1)
+                rect_2 = pygame.Rect(lava.hitbox_2)
+                rect_3 = pygame.Rect(lava.hitbox_3)
+                rect_4 = pygame.Rect(lava.hitbox_4)
+                if (p_rect.colliderect(rect_1) or p_rect.colliderect(rect_2) or 
+                    p_rect.colliderect(rect_3) or p_rect.colliderect(rect_4)):
                     player.dead = True
 
     def draw(self, surface):
