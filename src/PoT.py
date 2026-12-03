@@ -425,9 +425,7 @@ class Arena():
         for player in self.player_sprite:
             for idx, spike in enumerate(self.spikes):
                 if player.hitbox[0] > spike.hitbox[0] and player.hitbox[0] + player.hitbox[2] < spike.hitbox[0] + spike.hitbox[2]:
-                    if (spike.hitbox[1] > player.hitbox[1] and spike.hitbox[1] < player.hitbox[1] + player.hitbox[3]) or (
-                        spike.hitbox[1] + spike.hitbox[3] > player.hitbox[1] and spike.hitbox [1] + spike.hitbox[3] < player.hitbox[1]
-                        + player.hitbox[3]):
+                    if player.hitbox[1] > spike.hitbox[0] and player.hitbox[1] + player.hitbox[3] < spike.hitbox[1] + spike.hitbox[3]:
                         del self.spikes[idx]
                         player.hit = True
 
