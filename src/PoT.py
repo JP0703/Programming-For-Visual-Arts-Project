@@ -184,8 +184,10 @@ class PlayerHitbox():
         self.i_frames = 0
         self.hitbox = (self.x + 3, self.y + 3, 24, 24)
         self.hitbox_rect = pygame.Rect(self.hitbox)
+        self.speed = .5
         self.inputs = key_input
         self.dashing = False
+        self.crawling = False
         self.standing = True
         self.hit = False
         self.dead = False
@@ -198,16 +200,16 @@ class PlayerHitbox():
         self.walking()
         self.reset_pos()
         self.dash(dt)
+        self.crawl()
         self._hit(dt)
         self.hitbox_rect = pygame.Rect(self.hitbox)
 
     def walking(self):
-        self.movement()
-        self.x += self.dx
-        self.y += self.dy
+        self.x += self.dx*self.speed
+        self.y += self.dy*self.speed
         if self.dashing:
-            self.x += self.dx*2
-            self.y += self.dy*2
+            self.x += self.dx
+            self.y += self.dy
    
     def movement(self):
         self.dx = 0
@@ -236,8 +238,15 @@ class PlayerHitbox():
         if self.dashing:
             self.hitbox = (-30,-30,25,25)
             self.age += dt
-        if not self.dashing:
+        else:
             self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+
+    def crawl(self):
+        self.is_shift()
+        if self.crawling:
+            self.speed = .25
+        else:
+            self.speed = .5
 
     def is_space(self):
         if 'dash' in self.inputs:
@@ -249,6 +258,12 @@ class PlayerHitbox():
             self.standing = True
             self.age = 0
             self.speed = .5
+
+    def is_shift(self):
+        if 'shift' in self.inputs:
+            self.crawling = True
+        else:
+            self.crawling = False
 
     def _hit(self, dt):
         if self.hit:
@@ -484,7 +499,8 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
     key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
-               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash'}
+               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash', pygame.K_LSHIFT: 'shift',
+               pygame.K_RSHIFT: 'shift'}
     arena = Arena(resolution)
     running = True
     while running:
