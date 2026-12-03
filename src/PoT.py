@@ -183,20 +183,21 @@ class PlayerHitbox():
         self.movement()
         self.x += self.dx
         self.y += self.dy
+        if self.dashing:
+            self.x += self.dx*2
+            self.y += self.dy*2
    
     def movement(self):
         self.dx = 0
         self.dy = 0
         if 'l' in self.inputs:
-            self.dx = -15
+            self.dx = -10
         if 'r' in self.inputs:
-            self.dx = 15
+            self.dx = 10
         if 'u' in self.inputs:
-            self.dy = -15
+            self.dy = -10
         if 'd' in self.inputs:
-            self.dy = 15
-        if self.dx == 0 and self.dy == 0:
-            self.standing = True
+            self.dy = 10
 
     def reset_pos(self):
         if self.x < 0:
@@ -236,6 +237,7 @@ class PlayerHitbox():
     def draw(self, surface):
         if self.dead:
             return
+        pygame.draw.rect(surface, (0,255,0), (self.x, self.y, self.size, self.size))
         pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 
