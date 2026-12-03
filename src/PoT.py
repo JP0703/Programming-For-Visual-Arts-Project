@@ -96,8 +96,8 @@ class Crusher():
         self.spawn = spawn
         self.dead = False
         self.spawn_now = False
-        self.hitbox = None
-        self.no_kill = False
+        self.hitbox = (self.x+5,self.y+5,190,190)
+        self.rect = pygame.Rect(self.hitbox)
 
     def update(self, dt):
         self.age += dt
@@ -110,10 +110,6 @@ class Crusher():
 
     def update_hitbox(self):
         self.hitbox = (self.x+5,self.y+5,190,190)
-
-    def update_killbox(self):
-        if self.age > (self.spawn + 500):
-            self.no_kill = True
 
     def draw(self, surface):
         if self.dead:
