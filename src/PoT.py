@@ -203,7 +203,11 @@ class PlayerHitbox():
                 if not self.delayed:
                     self.indicator_a = 0
                 self.alpha = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
-            else:
+            if not self.invin:
+                if self.delayed:
+                    self.indicator_a = 255
+                if not self.delayed:
+                    self.indicator_a = 0
                 self.fade = 0
                 self.alpha = 255
         if self.dashing:
@@ -211,11 +215,8 @@ class PlayerHitbox():
 
     def dash(self, dt):
         if self.delayed:
-            if not self.invin:
-                self.indicator_a = 255
             self.is_delay(dt)
         if not self.delayed:
-            self.indicator_a = 0
             self.readd_input()
             self.is_space()
             if self.dashing:
@@ -226,7 +227,7 @@ class PlayerHitbox():
             self.dashing = True
             self.standing = False
             self.speed = 1
-        if self.age > 1500:
+        if self.age > 2000:
             self.delayed = True
             self.age = 0
             self.speed = .5
@@ -276,7 +277,7 @@ class PlayerHitbox():
         for input in self.inputs:
             if input == 'space':
                 del self.inputs[input]
-        if self.delay > 15000:
+        if self.delay > 12000:
             self.delayed = False
             self.delay = 0
 
@@ -346,7 +347,7 @@ class Arena():
         self.player_spawn = 1
         self.obstacle_chance = None
         self.fireball_chance = None
-        self.diff = 'e'
+        self.diff = ''
 
     def update(self, dt):
         self._update_difficulty(dt)
