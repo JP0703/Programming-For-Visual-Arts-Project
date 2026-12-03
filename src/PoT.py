@@ -159,6 +159,7 @@ class LavaPit():
 class PlayerHitbox():
     def __init__(self, pos, key_input):
         self.x, self.y = pos
+        self.color = (0,255,0)
         self.size = 30
         self.lives = 3
         self.age = 0
@@ -237,9 +238,11 @@ class PlayerHitbox():
             self.hit = False
             self.i_frames += dt
             self.hitbox = (-30,-30,25,25)
+            self.color = (0,0,255)
         if self.i_frames > 3000:
             self.damage = False
             self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+            self.color = (0,255,0)
             self.i_frames = 0
         if self.lives == 0:
             self.dead = True
@@ -247,7 +250,7 @@ class PlayerHitbox():
     def draw(self, surface):
         if self.dead:
             return
-        pygame.draw.rect(surface, (0,255,0), (self.x, self.y, self.size, self.size))
+        pygame.draw.rect(surface, self.color, (self.x, self.y, self.size, self.size))
         pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 
