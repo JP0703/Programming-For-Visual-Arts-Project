@@ -176,9 +176,8 @@ class PlayerHitbox():
         self.movement
         self.walking()
         self.reset_pos()
-        self.dash()
+        self.dash(dt)
         self._hit()
-        print(self.inputs)
 
     def walking(self):
         self.movement()
@@ -196,6 +195,8 @@ class PlayerHitbox():
             self.dy = -15
         if 'd' in self.inputs:
             self.dy = 15
+        if self.dx == 0 and self.dy == 0:
+            self.standing = True
 
     def reset_pos(self):
         if self.x < 0:
@@ -207,11 +208,24 @@ class PlayerHitbox():
         if self.y > 570:
             self.y = 570
 
-    def dash(self):
+    def dash(self, dt):
+        self.is_space()
         if self.dashing:
             self.hitbox = (-30,-30,25,25)
-        else:
+            self.age += dt
+        if not self.dashing:
             self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+
+    def is_space(self):
+        if 'dash' in self.inputs:
+            self.dashing = True
+            self.standing = False
+            self.speed = 1
+        if self.age > 1500:
+            self.dashing =  False
+            self.standing = True
+            self.age = 0
+            self.speed = .5
 
     def _hit(self):
         if self.hit:
@@ -390,8 +404,6 @@ class Arena():
     def _update_player(self, dt):
         for idx, player in enumerate(self.player_sprite):
             player.update(dt)
-            if player.dead:
-                del self.player_sprite[idx]
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
