@@ -488,11 +488,15 @@ class Arena():
     def _check_hitbox(self):
         for idx, player in enumerate(self.player_sprite):
             if not player.invin:
-                for idx, spike in enumerate(self.spikes):
-                    if spike.spawn:
-                        if player.rect.colliderect(spike.rect):
-                            del self.spikes[idx]
-                            player.hit = True
+                self._check_spikes(player)
+
+    def _check_spikes(self, player):
+        for idx, spike in enumerate(self.spikes):
+            if spike.spawn:
+                if player.rect.colliderect(spike.rect):
+                    del self.spikes[idx]
+                    player.hit = True
+                
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
