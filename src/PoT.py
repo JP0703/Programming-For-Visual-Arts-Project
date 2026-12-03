@@ -11,7 +11,8 @@ class Spike():
         self.dead = False
         self.spawn = False
         self.new_surface = self.surface()
-        self.hitbox = None
+        self.hitbox = (800,0,0,0)
+        self.rect = pygame.Rect(self.hitbox)
         self.spike = []
         self.direction = direction
 
@@ -26,10 +27,8 @@ class Spike():
     def update_direction(self):
         x, y = self.pos
         if self.direction == "right":
-            self.hitbox = [(x + 15, y + 35), (x + 400, y + 15), (x + 400, y + 60)]
             self.spike = [(x, y + 35), (x + 400, y + 5), (x + 400, y + 70)]
         if self.direction == "left":
-            self.hitbox = [(x, y + 15), (x, y + 60), (x + 380, y + 35)]
             self.spike = [(x, y + 5), (x, y + 70), (x + 400, y + 35)]
 
     def surface(self):
@@ -46,8 +45,10 @@ class Spike():
             self.new_surface.set_alpha(255)
         surface.blit(self.new_surface, self.pos)
         if self.spawn:
+            self.hitbox = (self.pos[0] + 10, self.pos[1]+ 20, 380, 35)
+            self.rect = pygame.Rect(self.hitbox)
             pygame.draw.polygon(surface, (116,116,116), self.spike)
-            pygame.draw.polygon(surface, (0,0,255), self.hitbox, 2)
+            pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
 
 
 class Fireball():
@@ -57,7 +58,8 @@ class Fireball():
         self.dead = False
         self.direction = direction
         self.speed = speed
-        self.hitbox = None
+        self.hitbox = (self.x + 5, self.y + 5, 20, 20)
+        self.rect = pygame.Rect(self.hitbox)
 
     def update(self):
         self.update_pos()
@@ -72,6 +74,7 @@ class Fireball():
         if self.direction == "left":
             self.x -= self.speed * 30
         self.hitbox = (self.x + 5, self.y + 5, 20, 20)
+        self.rect = pygame.Rect(self.hitbox)
         self.death(self.x, self.y)
 
     def death(self, x, y):
@@ -135,10 +138,14 @@ class LavaPit():
         self.hitbox_2 = (0,0,95,600)
         self.hitbox_3 = (0,505,800,95)
         self.hitbox_4 = (705,0,95,600)
+        self.rect_1 = pygame.Rect(self.hitbox_1)
+        self.rect_2 = pygame.Rect(self.hitbox_2)
+        self.rect_3 = pygame.Rect(self.hitbox_3)
+        self.rect_4 = pygame.Rect(self.hitbox_4)
         self.line = 50
 
     def update(self, diff):
-        if self.diff == 'h':
+        if diff == 'h':
             self.spawn = True
             self.line = 100
             self.update_hitbox()
@@ -164,7 +171,8 @@ class PlayerHitbox():
         self.lives = 3
         self.age = 0
         self.delay = 0
-        self.hitbox = None
+        self.hitbox = (self.x+3,self.y+3,24,24)
+        self.rect = pygame.Rect(self.hitbox)
         self.indicator = None
         self.indicator_color = (0,255,0)
         self.inputs = key_input
@@ -182,6 +190,7 @@ class PlayerHitbox():
         self.reset_pos()
         self.dash(dt)
         self._hit()
+        self.rect = pygame.Rect(self.hitbox)
 
     def dash(self, dt):
         if self.delayed:
@@ -289,7 +298,7 @@ class Arena():
         self.player_spawn = 1
         self.obstacle_chance = None
         self.fireball_chance = None
-        self.diff = None
+        self.diff = 'e'
 
     def update(self, dt):
         self._update_difficulty(dt)
@@ -304,6 +313,7 @@ class Arena():
         self._birth_lava()
         self._spawn_player()
         self._update_player(dt)
+        self._check_hitbox()
 
     def _update_difficulty(self, dt):
         self.time += dt
@@ -434,6 +444,13 @@ class Arena():
     def _update_player(self, dt):
         for idx, player in enumerate(self.player_sprite):
             player.update(dt)
+
+    def _check_hitbox(self):
+        for idx, player in enumerate(self.player_sprite):
+            for idx, spike in enumerate(self.spikes):
+                if player.rect.colliderect(spike.rect):
+                    del self.spikes[idx]
+                    print('hit!')
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
