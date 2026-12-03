@@ -47,7 +47,7 @@ class Spike():
         if self.spawn:
             self.new_surface.set_alpha(0)
         else:
-            self.new_surface.set_alpha(255)
+            self.new_surface.set_alpha(100)
         surface.blit(self.new_surface, self.pos)
         if self.spawn:
             pygame.draw.polygon(surface, (116,116,116), self.spike)
@@ -111,41 +111,58 @@ class Crusher():
     def draw(self, surface):
         if self.dead:
             return
-        pygame.draw.rect(surface, (255,0,0), (self.x,self.y,self.size,self.size))
+        new_surf = pygame.Surface((self.size,self.size))
+        new_surf.fill((255,0,0))
+        new_surf.set_alpha(100)
+        surface.blit(new_surf,(self.x,self.y))
         if self.spawn_now:
             pygame.draw.rect(surface, (150,75,0), (self.x, self.y,self.size,self.size))
 
 
 class LavaPit():
-    def __init__(self, pos, screen, number):
-        self.width = screen[0]
-        self.height = screen[1]
+    def __init__(self, pos, screen):
         self.pos = pos
+        self.width, self.height = screen
         self.color = (255,100,0)
         self.age = 0
-        self.time = number
-        self.spawn = False
-        self.hitbox_1 = (0,0,800,55)
-        self.hitbox_2 = (0,0,55,600)
-        self.hitbox_3 = (0,545,800,55)
-        self.hitbox_4 = (745,0,55,600)
+        self.lava_1 = (800,50)
+        self.lava_2 = (50,500)
+        self.lava_3 = (800,50)
+        self.lava_4 = (50,500)
+        self.hitbox_1 = (0,0,800,600)
+        self.hitbox_2 = (45,45,755,555)
         self.line = 50
+        self.indic = False
+        self.spawn = False
 
-    def update(self, diff):
-        if diff == 'h':
+    def update(self, diff, spawn):
+        if diff == 1: 
+            pass
+        if diff == 2:
+            self.indic = True
+        if spawn == 1:
             self.spawn = True
-            self.line = 100
-            self._hitbox()
+        if diff == 3:
+            self._update_lava()
+        if spawn == 2:
+            self._update_hitbox()
 
-    def _hitbox(self):
-        self.hitbox_1 = (0, 0, 800, 95)
-        self.hitbox_2 = (0, 0, 95, 600)
-        self.hitbox_3 = (0, 505, 800, 95)
-        self.hitbox_4 = (705, 0, 95, 600)
+    def _update_lava(self):
+            self.lava_1 = (800,100)
+            self.lava_2 = (100,400)
+            self.lava_3 = (800,100)
+            self.lava_4 = (100,400)
+
+    def _update_hitbox(self):
+        self.hitbox_1 = (0,0,800,600)
+        self.hitbox_2 = (45,45,755,555)
 
     def draw(self, surface):
-        pygame.draw.rect(surface, self.color, (0,0,800,600), self.line)
-
+        if self.indic:
+            pygame.draw.rect(surface, (255,0,0), self.hitbox_1, self.line)
+        if self.spawn == True:
+            pygame.draw.rect(surface, self.color, self.hitbox_1, self.line)
+        
 
 class PlayerHitbox():
     def __init__(self, pos, key_input):
@@ -331,10 +348,12 @@ class Arena():
         self.spike_rate = 0
         self.fireball_rate = 0
         self.crusher_rate = 0
+        self.lava_spawn = 1
         self.player_spawn = 1
         self.obstacle_chance = None
         self.fireball_chance = None
-        self.diff = ''
+        self.diff = 0
+        self.is_lava = 0
 
     def update(self, dt):
         self._update_difficulty(dt)
@@ -345,8 +364,8 @@ class Arena():
         self._update_fireball()
         self._birth_crusher()
         self._update_crusher(dt)
-        self._update_lava()
         self._birth_lava()
+        self._update_lava()
         self._spawn_player()
         self._update_player(dt)
         self._check_hitbox()
@@ -354,24 +373,28 @@ class Arena():
     def _update_difficulty(self, dt):
         self.time += dt
         if self.time > 5000:
-            self.diff = 'e'
+            self.diff = 1
         if self.time > 60000:
-            self.diff = 'n'
+            self.diff = 2
+        if self.time > 65000:
+            self.is_lava = 1
         if self.time > 120000:
-            self.diff = 'h'
+            self.diff = 3
+        if self.time > 125000:
+            self.is_lava = 2
 
     def _update_obstacle_timing(self):
-        if self.diff == 'e':
+        if self.diff == 1:
             self.obstacle_chance = random.randint(0,350)
             self.fireball_chance = random.randint(0,200)
             self.fireball_speed =  0.05
-        if self.diff == 'n':
+        if self.diff == 2:
             self.obstacle_chance = random.randint(0,250)
             self.fireball_chance = random.randint(0,100)
             self.life = 4000
             self.spawn = 2000
             self.fireball_speed = 0.1
-        if self.diff == 'h':
+        if self.diff == 3:
             self.obstacle_chance_chance = random.randint(0,150)
             self.fireball_chance = random.randint(0,50)
             self.life = 3000
@@ -393,6 +416,12 @@ class Arena():
         else:
             self.crusher_rate = 0
 
+    def spawn_fireball(self):
+        if self.fireball_chance == 50:
+            self.fireball_rate = 1
+        else:
+            self.fireball_rate = 0
+
     def _birth_spikes(self):
         for count in range(self.spike_rate):
             y = random.randrange(0, 525, 75)
@@ -410,12 +439,6 @@ class Arena():
             spike.update(dt)
             if spike.dead:
                 del self.spikes[idx]
-
-    def spawn_fireball(self):
-        if self.fireball_chance == 50:
-            self.fireball_rate = 1
-        else:
-            self.fireball_rate = 0
 
     def _birth_fireball(self):
         for count in range(self.fireball_rate):
@@ -459,15 +482,16 @@ class Arena():
                 del self.crushers[idx]
 
     def _birth_lava(self):
-        if self.diff == 'n':
+        for count in range(self.lava_spawn):
             pos = (0,0)
-            number = 120000
-            lava = LavaPit(pos, self.screen, number)
+            lava = LavaPit(pos, self.screen)
             self.lava_pit.insert(0, lava)
+            if lava in self.lava_pit:
+                self.lava_spawn = 0
 
     def _update_lava(self):
         for idx, lava in enumerate(self.lava_pit):
-            lava.update(self.diff)
+            lava.update(self.diff, self.is_lava)
 
     def _spawn_player(self):
         for count in range(self.player_spawn):
@@ -513,15 +537,13 @@ class Arena():
                     player.hit = True
 
     def _check_lava(self, player, p_rect):
-        if self.diff == 'n' or self.diff == 'h':
-            for idx, lava in enumerate(self.lava_pit):
-                rect_1 = pygame.Rect(lava.hitbox_1)
-                rect_2 = pygame.Rect(lava.hitbox_2)
-                rect_3 = pygame.Rect(lava.hitbox_3)
-                rect_4 = pygame.Rect(lava.hitbox_4)
-                if (p_rect.colliderect(rect_1) or p_rect.colliderect(rect_2) or 
-                    p_rect.colliderect(rect_3) or p_rect.colliderect(rect_4)):
-                    player.dead = True
+        for idx, lava in enumerate(self.lava_pit):
+            rect_1 = pygame.Rect(lava.hitbox_1)
+            rect_2 = pygame.Rect(lava.hitbox_2)
+            if lava.spawn:
+                if p_rect.colliderect(rect_1):
+                    if not p_rect.colliderect(rect_2):
+                        player.dead = True
 
     def draw(self, surface):
         pygame.draw.rect(surface, (75, 35, 0), (0,0,800,600))
