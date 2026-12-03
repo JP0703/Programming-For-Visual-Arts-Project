@@ -177,10 +177,10 @@ class PlayerHitbox():
         self.dy = None
 
     def update(self, dt):
-        self.dash(dt)
         self.movement()
         self.walking()
         self.reset_pos()
+        self.dash(dt)
         self._hit()
 
     def dash(self, dt):
@@ -266,6 +266,7 @@ class PlayerHitbox():
             return
         pygame.draw.rect(surface, (0,255,0), (self.x, self.y, self.size, self.size))
         pygame.draw.rect(surface, self.indicator_color, self.indicator)
+        pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
 
 
 class Arena():
