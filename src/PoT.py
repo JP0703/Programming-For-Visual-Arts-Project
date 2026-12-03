@@ -163,29 +163,31 @@ class PlayerHitbox():
         self.size = 30
         self.lives = 3
         self.age = 0
-        self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+        self.delay = 0
+        self.hitbox = None
         self.inputs = key_input
         self.dashing = False
         self.standing = True
         self.hit = False
         self.dead = False
+        self.delayed = False
         self.dx = None
         self.dy = None
 
     def update(self, dt):
-        self.movement
+        self.movement()
         self.walking()
         self.reset_pos()
         self.dash(dt)
         self._hit()
 
     def walking(self):
-        self.movement()
         self.x += self.dx
         self.y += self.dy
         if self.dashing:
             self.x += self.dx*2
             self.y += self.dy*2
+        self.hitbox = (self.x+2.5,self.y+2.5,25,25)
    
     def movement(self):
         self.dx = 0
@@ -210,12 +212,19 @@ class PlayerHitbox():
             self.y = 570
 
     def dash(self, dt):
-        self.is_space()
-        if self.dashing:
-            self.hitbox = (-30,-30,25,25)
-            self.age += dt
-        if not self.dashing:
+        if self.delayed:
+            self.delay += dt
+            self.dashing = False
             self.hitbox = (self.x+2.5,self.y+2.5,25,25)
+            self.is_delay()
+        if not self.delayed:
+            for input in self.inputs:
+                if input == 'space':
+                    self.inputs.append('space')
+            self.is_space()
+            if self.dashing:
+                self.hitbox = (-30,-30,25,25)
+                self.age += dt
 
     def is_space(self):
         if 'dash' in self.inputs:
@@ -223,10 +232,18 @@ class PlayerHitbox():
             self.standing = False
             self.speed = 1
         if self.age > 1500:
-            self.dashing =  False
-            self.standing = True
+            self.delayed = True
             self.age = 0
             self.speed = .5
+
+    def is_delay(self):
+        for input in self.inputs:
+            if input == 'space':
+                del self.inputs[input]
+        if self.delay > 5000:
+            self.delayed = False
+            self.delay = 0
+        print(self.delay)
 
     def _hit(self):
         if self.hit:
