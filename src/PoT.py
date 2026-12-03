@@ -46,7 +46,6 @@ class Spike():
         if self.spawn:
             self.hitbox = (self.pos[0] + 10, self.pos[1]+ 20, 380, 35)
             pygame.draw.polygon(surface, (116,116,116), self.spike)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
 
 
 class Fireball():
@@ -130,10 +129,10 @@ class LavaPit():
         self.age = 0
         self.time = number
         self.spawn = False
-        self.hitbox_1 = (0,0,800,95)
-        self.hitbox_2 = (0,0,95,600)
-        self.hitbox_3 = (0,505,800,95)
-        self.hitbox_4 = (705,0,95,600)
+        self.hitbox_1 = (0,0,800,55)
+        self.hitbox_2 = (0,0,55,600)
+        self.hitbox_3 = (0,505,800,55)
+        self.hitbox_4 = (705,0,55,600)
         self.line = 50
 
     def update(self, diff):
@@ -143,10 +142,10 @@ class LavaPit():
             self.update_hitbox()
 
     def update_hitbox(self):
-        self.hitbox_1 = (0, 0, 800, 195)
-        self.hitbox_2 = (0, 0, 195, 600)
-        self.hitbox_3 = (0, 405, 800, 195)
-        self.hitbox_4 = (605, 0, 195, 600)
+        self.hitbox_1 = (0, 0, 800, 95)
+        self.hitbox_2 = (0, 0, 95, 600)
+        self.hitbox_3 = (0, 405, 800, 95)
+        self.hitbox_4 = (605, 0, 95, 600)
 
     def draw(self, surface):
         pygame.draw.rect(surface, self.color, (0,0,800,600), self.line)
@@ -236,22 +235,24 @@ class PlayerHitbox():
             self.damage = True
         if self.damage:
             self.hit = False
-            self.i_frames += dt
-            self.hitbox = (-30,-30,25,25)
-            self.color = (0,0,255)
+            self._i_frames(dt)
+        if self.lives == 0:
+            self.dead = True
+
+    def _i_frames(self, dt):
+        self.i_frames += dt
+        self.color = (0,0,255)
+        self.hitbox = (-30,-30,25,25)
         if self.i_frames > 3000:
             self.damage = False
             self.hitbox = (self.x+2.5,self.y+2.5,25,25)
             self.color = (0,255,0)
             self.i_frames = 0
-        if self.lives == 0:
-            self.dead = True
 
     def draw(self, surface):
         if self.dead:
             return
         pygame.draw.rect(surface, self.color, (self.x, self.y, self.size, self.size))
-        pygame.draw.rect(surface, (0, 0, 255), self.hitbox, 2)
 
 
 class Arena():
