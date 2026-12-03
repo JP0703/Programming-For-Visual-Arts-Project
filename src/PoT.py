@@ -356,7 +356,7 @@ class Arena():
         self.is_lava = 0
 
     def update(self, dt):
-        self._update_difficulty(dt)
+        self._update_difficulty()
         self._update_obstacle_timing()
         self._birth_spikes()
         self._update_spikes(dt)
@@ -370,8 +370,7 @@ class Arena():
         self._update_player(dt)
         self._check_hitbox()
 
-    def _update_difficulty(self, dt):
-        self.time += dt
+    def _update_difficulty(self):
         if self.time > 5000:
             self.diff = 1
         if self.time > 60000:
@@ -566,6 +565,7 @@ def main():
     pygame.display.set_caption("Pit of Trials Game")
     clock = pygame.time.Clock()
     dt = 0
+    extra_time = 0
     key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
                pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash', pygame.K_RSHIFT: 'crawl',
                pygame.K_LSHIFT: 'crawl'}
@@ -590,6 +590,8 @@ def main():
                     arena.key_input.remove(release_key)
         black = pygame.Color(0,0,0)
         screen.fill(black)
+        extra_time += dt
+        arena.time = extra_time
         arena.update(dt)
         arena.draw(screen)
         pygame.display.flip()
