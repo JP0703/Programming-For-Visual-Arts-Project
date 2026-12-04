@@ -97,6 +97,7 @@ class Crusher():
         self.dead = False
         self.no_kill = False
         self.spawn_now = False
+        self.coll9sion = False
         self.hitbox = (self.x+10,self.y+10,180,180)
         self.rect = pygame.Rect(self.hitbox)
 
@@ -108,6 +109,9 @@ class Crusher():
             self.spawn_now = True
         if self.age > self.spawn + 750:
             self.no_kill = True
+            self.collision = True
+        if self.age > self.life - 90:
+            self.collision = False
 
     def draw(self, surface):
         if self.dead:
@@ -180,7 +184,7 @@ class PlayerHitbox():
         self.surf = None
         self.inputs = key_input
         self.dashing = False
-        self.standing = True
+        self.collision = False
         self.hit = False
         self.dead = False
         self.delayed = False
@@ -188,13 +192,58 @@ class PlayerHitbox():
 
     def update(self, dt):
         self.movement()
-        self.walking()
         self.reset_pos()
+        self._collide()
+        self._update_hitbox()
         self._alpha(dt)
         self.dash(dt)
         self._hit(dt)
         self.surf = self._surf()
 
+    def movement(self):
+        self.dx = 0
+        self.dy = 0
+        if 'l' in self.inputs:
+            self.dx = -10
+        if 'r' in self.inputs:
+            self.dx = 10
+        if 'u' in self.inputs:
+            self.dy = -10
+        if 'd' in self.inputs:
+            self.dy = 10
+        if 'crawl' in self.inputs:
+            self.dx *= 0.5
+            self.dy *= 0.5
+        if self.dashing:
+            self.dx *= 2
+            self.dy *= 2
+        self.x += self.dx
+        self.y += self.dy
+
+    def reset_pos(self):
+        if self.x < 0:
+            self.x = 0
+        if self.x > 770:
+            self.x = 770
+        if self.y < 0:
+            self.y = 0
+        if self.y > 570:
+            self.y = 570
+
+    def _collide(self):
+        if self.collision:
+            if self.dx != 0:
+                self.x -= self.dx
+                self.dx = 0
+            if self.dy != 0:
+                self.x -= self.dy
+                self.dy = 0
+        if not self.collision:
+            pass
+
+    def _update_hitbox(self):
+        self.hitbox = (self.x+3,self.y+3,24,24)
+    
     def _alpha(self, dt):
         if not self.dashing:
             if self.invin:
@@ -218,6 +267,11 @@ class PlayerHitbox():
             if self.dashing:
                 self.age += dt
 
+    def readd_input(self):
+        for input in self.inputs:
+            if input == 'space':
+                self.inputs.append('space')
+
     def is_space(self):
         if 'dash' in self.inputs:
             self.dashing = True
@@ -227,44 +281,6 @@ class PlayerHitbox():
             self.delayed = True
             self.age = 0
             self.speed = .5
-
-    def readd_input(self):
-        for input in self.inputs:
-            if input == 'space':
-                self.inputs.append('space')
-
-    def walking(self):
-        self.x += self.dx
-        self.y += self.dy
-   
-    def movement(self):
-        self.dx = 0
-        self.dy = 0
-        if 'l' in self.inputs:
-            self.dx = -10
-        if 'r' in self.inputs:
-            self.dx = 10
-        if 'u' in self.inputs:
-            self.dy = -10
-        if 'd' in self.inputs:
-            self.dy = 10
-        if 'crawl' in self.inputs:
-            self.dx *= 0.5
-            self.dy *= 0.5
-        if self.dashing:
-            self.dx *= 2
-            self.dy *= 2
-
-    def reset_pos(self):
-        if self.x < 0:
-            self.x = 0
-        if self.x > 770:
-            self.x = 770
-        if self.y < 0:
-            self.y = 0
-        if self.y > 570:
-            self.y = 570
-        self.hitbox = (self.x+3,self.y+3,24,24)
 
     def is_delay(self, dt):
         self.delay += dt
@@ -528,6 +544,10 @@ class Arena():
                         player.hit = True
                     if crusher.no_kill:
                         player.hit = False
+                        if crusher.collision:
+                            player.collision = True
+                        if not crusher.collision:
+                            player.collision = False
 
     def _check_lava(self, player, p_rect):
         for idx, lava in enumerate(self.lava_pit):
