@@ -244,7 +244,6 @@ class PlayerHitbox():
     def walking(self):
         self.x += self.dx
         self.y += self.dy
-        self.hitbox = (self.x+3,self.y+3,24,24)
    
     def movement(self):
         self.dx = 0
@@ -273,6 +272,7 @@ class PlayerHitbox():
             self.y = 0
         if self.y > 570:
             self.y = 570
+        self.hitbox = (self.x+3,self.y+3,24,24)
 
     def is_delay(self, dt):
         self.delay += dt
