@@ -95,6 +95,7 @@ class Crusher():
         self.life = life
         self.spawn = spawn
         self.dead = False
+        self.no_kill = False
         self.spawn_now = False
         self.hitbox = (self.x+10,self.y+10,180,180)
         self.rect = pygame.Rect(self.hitbox)
@@ -105,6 +106,8 @@ class Crusher():
             self.dead = True
         if self.age > self.spawn:
             self.spawn_now = True
+        if self.age > self.spawn + 750:
+            self.no_kill = True
 
     def draw(self, surface):
         if self.dead:
@@ -266,7 +269,6 @@ class PlayerHitbox():
     def is_delay(self, dt):
         self.delay += dt
         self.dashing = False
-        self.hitbox = (self.x+2.5,self.y+2.5,25,25)
         for input in self.inputs:
             if input == 'space':
                 del self.inputs[input]
@@ -522,7 +524,10 @@ class Arena():
         for idx, crusher in enumerate(self.crushers):
             if crusher.spawn_now:
                 if p_rect.colliderect(crusher.rect):
-                    player.hit = True
+                    if not crusher.no_kill:
+                        player.hit = True
+                    if crusher.no_kill:
+                        player.hit = False
 
     def _check_lava(self, player, p_rect):
         for idx, lava in enumerate(self.lava_pit):
