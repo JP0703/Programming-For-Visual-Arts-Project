@@ -14,7 +14,7 @@ class Spike():
         self.new_surface = self.surface()
         self.hitbox_1 = None
         self.hitbox_2 = None
-        self.spike = []
+        self.spike = None
         self.direction = direction
 
     def update(self, dt):
@@ -29,12 +29,12 @@ class Spike():
         x, y = self.pos
         if self.direction == "right":
             self.spike = [(x, y + 35), (x + 400, y + 5), (x + 400, y + 70)]
-            self.hitbox_1 = (self.pos[0] + 210, self.pos[1]+ 15, 190, 45)
-            self.hitbox_2 = (self.pos[0] + 10, self.pos[1]+25, 200, 25)
+            self.hitbox_1 = (x + 210, y + 15, 190, 45)
+            self.hitbox_2 = (x + 10, y +25, 200, 25)
         if self.direction == "left":
             self.spike = [(x, y + 5), (x, y + 70), (x + 400, y + 35)]
-            self.hitbox_1 = (self.pos[0], self.pos[1]+ 15, 190, 45)
-            self.hitbox_2 = (self.pos[0] + 190, self.pos[1]+25, 190, 25)
+            self.hitbox_1 = (x, y+ 15, 190, 45)
+            self.hitbox_2 = (x + 190, y +25, 190, 25)
 
     def surface(self):
         surf = pygame.Surface((self.size[0], self.size[1]))
@@ -51,8 +51,6 @@ class Spike():
         surface.blit(self.new_surface, self.pos)
         if self.spawn:
             pygame.draw.polygon(surface, (116,116,116), self.spike)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_1, 2)
-            pygame.draw.rect(surface, (0,0,255), self.hitbox_2, 2)
 
 
 class Fireball():
@@ -66,6 +64,7 @@ class Fireball():
 
     def update(self):
         self.update_pos()
+        self.death(self.x, self.y)
 
     def update_pos(self):
         if self.direction == "down":
@@ -77,7 +76,6 @@ class Fireball():
         if self.direction == "left":
             self.x -= self.speed * 30
         self.hitbox = (self.x + 5, self.y + 5, 20, 20)
-        self.death(self.x, self.y)
 
     def death(self, x, y):
         if x < -28 or x > 800 or y < -28 or y > 600:
@@ -125,12 +123,10 @@ class LavaPit():
         self.width, self.height = screen
         self.color = (255,100,0)
         self.age = 0
-        self.lava_1 = (800,50)
-        self.lava_2 = (50,500)
-        self.lava_3 = (800,50)
-        self.lava_4 = (50,500)
+        self.lava = (0,0,800,600)
         self.hitbox_1 = (0,0,800,600)
         self.hitbox_2 = (45,45,755,555)
+        self.lava_line = 50
         self.line = 50
         self.indic = False
         self.spawn = False
@@ -148,14 +144,12 @@ class LavaPit():
             self._update_hitbox()
 
     def _update_lava(self):
-            self.lava_1 = (800,100)
-            self.lava_2 = (100,400)
-            self.lava_3 = (800,100)
-            self.lava_4 = (100,400)
+        self.lava_line = 100
 
     def _update_hitbox(self):
         self.hitbox_1 = (0,0,800,600)
         self.hitbox_2 = (45,45,755,555)
+        self.line = 100
 
     def draw(self, surface):
         if self.indic:
@@ -193,9 +187,9 @@ class PlayerHitbox():
         self.movement()
         self.walking()
         self.reset_pos()
+        self._alpha(dt)
         self.dash(dt)
         self._hit(dt)
-        self._alpha(dt)
         self.surf = self._surf()
 
     def _alpha(self, dt):
@@ -204,23 +198,18 @@ class PlayerHitbox():
                 self.fade += dt
                 if self.delayed:
                     self.indicator_a = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
-                if not self.delayed:
-                    self.indicator_a = 0
                 self.alpha = 255 * (1 - ((math.sin(math.radians(self.fade*0.5)) + 1)))
             if not self.invin:
                 if self.delayed:
                     self.indicator_a = 255
-                if not self.delayed:
-                    self.indicator_a = 0
                 self.fade = 0
                 self.alpha = 255
-        if self.dashing:
-            pass
 
     def dash(self, dt):
         if self.delayed:
             self.is_delay(dt)
         if not self.delayed:
+            self.indicator_a = 0
             self.readd_input()
             self.is_space()
             if self.dashing:
