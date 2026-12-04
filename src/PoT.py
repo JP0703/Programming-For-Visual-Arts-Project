@@ -391,18 +391,18 @@ class Arena():
 
     def _update_obstacle_timing(self):
         if self.diff == 1:
-            self.obstacle_chance = random.randint(0,350)
-            self.fireball_chance = random.randint(0,200)
+            self.obstacle_chance = random.randint(0,200)
+            self.fireball_chance = random.randint(0,175)
             self.fireball_speed =  0.05
         if self.diff == 2:
-            self.obstacle_chance = random.randint(0,250)
+            self.obstacle_chance = random.randint(0,150)
             self.fireball_chance = random.randint(0,100)
             self.life = 4000
             self.spawn = 2000
             self.fireball_speed = 0.1
         if self.diff == 3:
-            self.obstacle_chance_chance = random.randint(0,150)
-            self.fireball_chance = random.randint(0,50)
+            self.obstacle_chance_chance = random.randint(0,75)
+            self.fireball_chance = random.randint(0,40)
             self.life = 3000
             self.spawn = 1000
             self.fireball_speed = 0.5
@@ -411,13 +411,13 @@ class Arena():
         self.spawn_fireball()
 
     def spawn_spike(self):
-        if self.obstacle_chance == 150:
+        if self.obstacle_chance == 75:
             self.spike_rate = 1
         else:
             self.spike_rate = 0
 
     def spawn_crusher(self):
-        if self.obstacle_chance == 149:
+        if self.obstacle_chance == 74:
             self.crusher_rate = 1
         else:
             self.crusher_rate = 0
