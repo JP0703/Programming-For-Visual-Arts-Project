@@ -1,6 +1,7 @@
 import pygame
 import random
 import math
+import sys
 
 class Spike():
     def __init__(self, pos, direction, life, spawn):
@@ -572,27 +573,25 @@ class Arena():
             player.draw(surface)
 
 
-def main():
-    pygame.init()
-    resolution = (800, 600)
-    screen = pygame.display.set_mode(resolution)
-    pygame.display.set_caption("Pit of Trials Game")
-    clock = pygame.time.Clock()
-    dt = 0
-    extra_time = 0
-    key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
-               pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash', pygame.K_RSHIFT: 'crawl',
-               pygame.K_LSHIFT: 'crawl'}
-    arena = Arena(resolution)
-    running = True
-    while running:
+pygame.init()
+resolution = (800, 600)
+screen = pygame.display.set_mode(resolution)
+clock = pygame.time.Clock()
+arena = Arena(resolution)
+
+def game(time):
+    while True:
+        dt = clock.tick(30)
+        key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
+           pygame.K_UP: 'u', pygame.K_s: 'd', pygame.K_DOWN: 'd', pygame.K_SPACE: 'dash', pygame.K_RSHIFT: 'crawl',
+           pygame.K_LSHIFT: 'crawl'}
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                running = False
+                sys.exit()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_q:
                     pygame.time.delay(2000)
-                    running = False
+                    sys.exit()
                 key_input = key_map.get(event.key)
                 if key_input in arena.key_input:
                     arena.key_input.remove(key_input)
@@ -604,13 +603,41 @@ def main():
                     arena.key_input.remove(release_key)
         black = pygame.Color(0,0,0)
         screen.fill(black)
-        extra_time += dt
-        arena.time = extra_time
+        time += dt
+        arena.time = time
         arena.update(dt)
         arena.draw(screen)
         pygame.display.flip()
-        dt = clock.tick(30)
-    pygame.quit()
+
+def main():
+    while True:
+        screen.fill((0,0,0))
+        mouse = pygame.mouse.get_pos()
+        font = pygame.font.SysFont("Corbel", 40)
+        easy_button = pygame.Rect(50, 250, 200, 100)
+        normal_button = pygame.Rect(300, 250, 200, 100)
+        hard_button = pygame.Rect(550, 250, 200, 100)
+        pygame.draw.rect(screen, (0,255,0) if easy_button.collidepoint(mouse) else (150,150,150), easy_button)
+        pygame.draw.rect(screen, (255,150,0) if normal_button.collidepoint(mouse) else (150,150,150), normal_button)
+        pygame.draw.rect(screen, (255,0,0) if hard_button.collidepoint(mouse) else (150,150,150), hard_button)
+        easy_text = font.render("Easy", True, (0,0,0))
+        normal_text = font.render("Normal", True, (0,0,0))
+        hard_text = font.render("Hard", True, (0,0,0))
+        screen.blit(easy_text,(115,300))
+        screen.blit(normal_text,(342,300))
+        screen.blit(hard_text,(615,300))
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if easy_button.collidepoint(mouse):
+                    game(time=0)
+                if normal_button.collidepoint(mouse):
+                    game(time=60000)
+                if hard_button.collidepoint(mouse):
+                    game(time=120000)
+        pygame.display.flip()
 
 
 if __name__ == "__main__":
