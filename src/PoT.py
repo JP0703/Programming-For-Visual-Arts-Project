@@ -98,7 +98,7 @@ class Crusher():
         self.dead = False
         self.no_kill = False
         self.spawn_now = False
-        self.coll9sion = False
+        self.collision = False
         self.hitbox = (self.x+10,self.y+10,180,180)
         self.rect = pygame.Rect(self.hitbox)
 
