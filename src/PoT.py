@@ -642,9 +642,11 @@ def main():
         easy_text = font.render("Easy", True, (0,0,0))
         normal_text = font.render("Normal", True, (0,0,0))
         hard_text = font.render("Hard", True, (0,0,0))
+        PoT_text = font.render("Pits of Trials", True, (255,255,255))
         screen.blit(easy_text,(115,270))
         screen.blit(normal_text,(342,270))
         screen.blit(hard_text,(615,270))
+        screen.blit(PoT_text, (resolution[0]/2 - PoT_text.get_width()/2, 100))
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
