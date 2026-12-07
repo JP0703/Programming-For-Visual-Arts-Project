@@ -578,8 +578,12 @@ resolution = (800, 600)
 screen = pygame.display.set_mode(resolution)
 clock = pygame.time.Clock()
 arena = Arena(resolution)
+font = pygame.font.SysFont("Corbel", 40)
+paused = 0
+running = 1
 
 def game(time):
+    state = running
     while True:
         dt = clock.tick(30)
         key_map = {pygame.K_a: 'l', pygame.K_LEFT: 'l', pygame.K_d: 'r', pygame.K_RIGHT: 'r', pygame.K_w: 'u',
@@ -597,23 +601,38 @@ def game(time):
                     arena.key_input.remove(key_input)
                 if key_map:
                     arena.key_input.append(key_input)
+                if event.key == pygame.K_p: 
+                    state = paused if state == running else running
+                    if state == paused:
+                        if event.key == pygame.K_u:
+                            state = running
             if event.type == pygame.KEYUP:
                 release_key = key_map.get(event.key)
                 if release_key in arena.key_input:
                     arena.key_input.remove(release_key)
-        black = pygame.Color(0,0,0)
-        screen.fill(black)
-        time += dt
-        arena.time = time
-        arena.update(dt)
-        arena.draw(screen)
+        if state == running:
+            black = pygame.Color(0,0,0)
+            screen.fill(black)
+            time += dt
+            arena.time = time
+            arena.update(dt)
+            arena.draw(screen)
+        if state == paused:
+            pause()
         pygame.display.flip()
+
+def pause():
+    screen.fill((0,0,0))
+    screen.set_alpha(150)
+    option = ["Paused", "Press U to unpause"]
+    for i, text, in enumerate(option):
+        label = font.render(text, True, (255, 255, 255))
+        screen.blit(label,(330-i*95,150+i*80))
 
 def main():
     while True:
         screen.fill((0,0,0))
         mouse = pygame.mouse.get_pos()
-        font = pygame.font.SysFont("Corbel", 40)
         easy_button = pygame.Rect(50, 250, 200, 100)
         normal_button = pygame.Rect(300, 250, 200, 100)
         hard_button = pygame.Rect(550, 250, 200, 100)
@@ -623,9 +642,9 @@ def main():
         easy_text = font.render("Easy", True, (0,0,0))
         normal_text = font.render("Normal", True, (0,0,0))
         hard_text = font.render("Hard", True, (0,0,0))
-        screen.blit(easy_text,(115,300))
-        screen.blit(normal_text,(342,300))
-        screen.blit(hard_text,(615,300))
+        screen.blit(easy_text,(115,270))
+        screen.blit(normal_text,(342,270))
+        screen.blit(hard_text,(615,270))
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
