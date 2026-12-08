@@ -162,11 +162,11 @@ class LavaPit():
 
     def draw(self, surface):
         if self.indic:
-            pygame.draw.rect(surface, (255,0,0), self.hitbox_1, self.line)
-        if self.spawn == True:
-            pygame.draw.rect(surface, self.color, self.hitbox_1, self.line)
+            pygame.draw.rect(surface, (255,0,0), self.hitbox_1, 50)
         if self.spawn_2 == True:
             pygame.draw.rect(surface, (255,0,0), self.hitbox_1, 100)
+        if self.spawn == True:
+            pygame.draw.rect(surface, self.color, self.hitbox_1, self.line)
         
 
 class PlayerHitbox():
