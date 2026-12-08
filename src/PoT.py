@@ -138,6 +138,7 @@ class LavaPit():
         self.line = 50
         self.indic = False
         self.spawn = False
+        self.spawn_2 = False
 
     def update(self, diff, spawn):
         if diff == 1: 
@@ -148,6 +149,7 @@ class LavaPit():
             self.spawn = True
         if diff == 3:
             self._update_lava()
+            self.spawn_2 = True
         if spawn == 2:
             self._update_hitbox()
 
@@ -155,7 +157,6 @@ class LavaPit():
         self.lava_line = 100
 
     def _update_hitbox(self):
-        self.hitbox_1 = (0,0,800,600)
         self.hitbox_2 = (45,45,755,555)
         self.line = 100
 
@@ -164,6 +165,8 @@ class LavaPit():
             pygame.draw.rect(surface, (255,0,0), self.hitbox_1, self.line)
         if self.spawn == True:
             pygame.draw.rect(surface, self.color, self.hitbox_1, self.line)
+        if self.spawn_2 == True:
+            pygame.draw.rect(surface, (255,0,0), self.hitbox_1, 100)
         
 
 class PlayerHitbox():
