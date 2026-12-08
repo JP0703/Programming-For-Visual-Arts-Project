@@ -336,7 +336,6 @@ class PlayerHitbox():
         self.indicator.set_alpha(self.indicator_a)
         surface.blit(self.surf, (self.x, self.y))
         surface.blit(self.indicator, (self.x + 10, self.y + 10))
-        pygame.draw.rect(surface, (0,0,255), self.hitbox, 2)
 
 
 class Arena():
