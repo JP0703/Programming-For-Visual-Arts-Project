@@ -601,10 +601,9 @@ def game(time):
                 if key_map:
                     arena.key_input.append(key_input)
                 if event.key == pygame.K_p: 
-                    state = paused if state == running else running
-                    if state == paused:
-                        if event.key == pygame.K_u:
-                            state = running
+                    state = paused 
+                if event.key == pygame.K_u:
+                    state = running
             if event.type == pygame.KEYUP:
                 release_key = key_map.get(event.key)
                 if release_key in arena.key_input:
